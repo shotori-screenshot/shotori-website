@@ -46,3 +46,10 @@ GNOME appindicator 扩展均可用）。
 
 运行 `shotori`（或 `shotori gui`）：所有屏幕冻结，拖框选出区域，从选区
 下方出现的工具栏里选择操作——复制、保存、OCR、贴图或长截图。
+
+## 下一步
+
+- [截图](../guides/capturing/)——完整流程，含智能选区吸附与
+  跨屏选择
+- [快捷键](../reference/shortcuts/)——覆盖层全程可键盘操作
+- [常见问题](../reference/faq/)——合成器支持、OCR 隐私等

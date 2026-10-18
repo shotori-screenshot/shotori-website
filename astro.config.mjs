@@ -35,6 +35,8 @@ export default defineConfig({
 					// Sidebar labels are shared across locales; map them per locale.
 					translations: {
 						'Getting Started': '快速开始',
+						Guides: '使用指南',
+						Reference: '参考',
 					},
 				},
 			},
@@ -43,6 +45,14 @@ export default defineConfig({
 				{
 					label: 'Getting Started',
 					items: [{ autogenerate: { directory: 'getting-started' } }],
+				},
+				{
+					label: 'Guides',
+					items: [{ autogenerate: { directory: 'guides' } }],
+				},
+				{
+					label: 'Reference',
+					items: [{ autogenerate: { directory: 'reference' } }],
 				},
 			],
 		}),

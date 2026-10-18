@@ -50,3 +50,12 @@ waybar, KDE Plasma, and the GNOME appindicator extension).
 Run `shotori` (or `shotori gui`): every screen freezes, drag out a selection,
 and pick an action from the toolbar that appears below it — copy, save, OCR,
 pin, or long screenshot.
+
+## Next steps
+
+- [Capturing](../guides/capturing/) — the whole flow, including smart
+  region snapping and multi-monitor picks
+- [Keyboard shortcuts](../reference/shortcuts/) — the overlay is fully
+  keyboard-driven
+- [FAQ](../reference/faq/) — supported compositors, OCR privacy and
+  more
