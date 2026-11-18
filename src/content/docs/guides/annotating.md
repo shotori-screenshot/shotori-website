@@ -1,57 +1,46 @@
 ---
-title: Annotating
-description: Shapes, arrows, numbered steps, freehand, highlighter, mosaic and text — all editable after the fact.
-sidebar:
-  order: 2
+title: Annotation Studio
+description: Master Shotori's 14 vector & pixel annotation tools, post-placement editing, sequence badges, magnifier lenses, spotlights, and whole-object erasure.
+section: guides
+order: 2
 ---
 
-Every annotation tool lives in the toolbar row under the selection.
-Draw directly on the frozen screen; annotations are baked into
-whatever you copy, save, pin or OCR afterwards.
+Every annotation in Shotori is an object on a live scene graph — never baked prematurely into flat pixels while you work. You can draw, reselect, move, resize, restyle, group-drag, or undo any mark at any point before exporting.
 
-## The tools
+## The 14 Annotation Tools
 
-| Tool | Key | Draws |
-| --- | --- | --- |
-| Select | `V` | pick, move and adjust existing marks |
-| Rectangle | `R` | rectangles |
-| Ellipse | `E` | ellipses |
-| Line | `L` | straight lines |
-| Polyline | `P` | click-corner-by-corner paths; Enter finishes |
-| Arrow | `A` | arrows |
-| Number | `N` | numbered steps, auto-incrementing |
-| Pencil | `B` | freehand strokes |
-| Highlighter | `H` | translucent marker strokes |
-| Mosaic | `M` | pixelates whatever it covers |
-| Eraser | `D` | removes whole marks |
-| Text | `T` | text boxes; Enter commits, Esc cancels |
+### Shapes & Lines
 
-The scroll wheel steps the current tool's size preset (S/M/L) while a
-tool is lit.
+- **Rectangle (<kbd>R</kbd>) & Ellipse (<kbd>E</kbd>)** — Toggle solid fill or outline, choose from 5 stroke patterns (solid, dashed, dotted, etc.), adjust stroke width with the slider or mouse wheel, and round rectangle corners independently. Ellipses also expose sector/arc handles. Hold <kbd>Shift</kbd> for exact squares and circles.
+- **Line (<kbd>L</kbd>) & Polyline (<kbd>P</kbd>)** — Five stroke patterns, configurable endpoint styles and caps/joins, plus curve control points. Right-click finishes an active multi-segment polyline cleanly.
+- **Arrow (<kbd>A</kbd>)** — Seven distinct arrowhead silhouettes (`open`, `filled`, `triangle`, `outline`, `double_open`, `double_triangle`, `dimension`) with draggable curve points.
 
-## Colors
+### Callouts & Typography
 
-The swatch board next to the tools carries the palette — red, orange,
-yellow, green, blue, black and white. Translucent tools such as the
-highlighter fade what's under them; the exported file itself is always
-fully opaque.
+- **Sequence Badges (<kbd>N</kbd>)** — High-contrast step badges rendered with bundled **Rubik SemiBold** and crisp outer rings.
+  - Supports **Decimal** (`1, 2, 3`), **Alphabetic** (`A, B, C`), and **Roman** (`I, II, III`) numbering.
+  - **Click** to drop a standalone badge, or **click-and-drag** to pull out a connected callout arrow with any of the 7 arrow silhouettes.
+  - Double-click or use the parameter bar to override the current number; enable `annotation.renumber_on_delete = true` to close sequence gaps automatically when a badge is deleted.
+- **Text (<kbd>T</kbd>)** — Full Unicode and CJK/IME input powered by `cosmic-text`. Pick any installed system font, toggle **Bold** / *Italic*, add text outlines or rounded background pills with custom HSLA opacity and padding, and configure wrapping (`word`, `character`, or `none`).
 
-## Editing
+### Freehand, Redaction & Optics
 
-Nothing is final until you copy, save or pin:
+- **Pencil (<kbd>B</kbd>)** — Smooth freehand ink (`smooth_pencil = true`). Hold <kbd>Shift</kbd> for straight segments with optional angle snapping (`5°`, `10°`, `15°`, `30°`, `45°`).
+- **Highlighter (<kbd>H</kbd>)** — Brush or rectangle area modes with `"multiply"` (preserves dark text legibility underneath) or `"translucent"` blending.
+- **Mosaic & Blur (<kbd>M</kbd>)** — Redact sensitive text in rectangle or brush mode with separate pixelation strength (`4..48`) and brush diameter controls.
+- **Magnifier Lens (<kbd>G</kbd>)** — Zoom a circular or rectangular region `1×–8×` with separate source and destination lenses and 4 connector styles. Samples completed ordinary annotations automatically without recursive self-sampling; roll the mouse wheel over the lens to adjust zoom.
+- **Spotlight (<kbd>Shift+H</kbd>)** — Dims the selection (`spotlight_opacity`, default `55%`) everywhere *except* your highlighted rectangle or ellipse focus zones. Multiple spotlights share a unified mask cleanly.
 
-- **Select** (`V`) picks up an existing mark — move it, reshape it,
-  or press Delete/Backspace to remove it.
-- **Ctrl+Z** undoes; **Ctrl+Y** or **Ctrl+Shift+Z** redoes.
-- The **eraser** (`D`) deletes whole marks — drag across them.
-- **Clear** (the toolbar's trash button, or Ctrl+Shift+Del) wipes
-  every placed mark in one undoable step.
+### Whole-Object Eraser & Selection
 
-## Numbered steps
+- **Object Eraser (<kbd>D</kbd>)** — Sweep in **Brush** mode or drag a **Rectangle** marquee to delete whole touched marks cleanly — including magnifiers, spotlights, and sequence badges — grouping the entire gesture into a single <kbd>Ctrl+Z</kbd> undo entry.
+- **Select (<kbd>V</kbd>)** — Click to select a single mark (exposing resize/curve/rotation handles), or <kbd>Shift</kbd>-click / marquee-drag to multi-select and move marks together while keeping geometry contained inside the crop.
+- **Clear (<kbd>Ctrl+Shift+Delete</kbd>)** — Removes all annotations in one reversible step.
 
-With the number tool, every click places the next number — 1, 2, 3…
-— sized like the other shapes. Undo removes them in reverse order,
-and the counter follows.
+## Customizing Toolbars & Swatches
 
-For changing which buttons appear on the toolbar row, see
-[Settings](../reference/settings/).
+In `shotori settings capture` and `shotori settings annotation` (or `~/.config/shotori/settings.toml`), you can:
+
+- Reorder or hide any of the 23 toolbar buttons via drag-and-drop (keyboard shortcuts continue to work even for hidden buttons).
+- Customize all **7 opaque palette swatches** (`[toolbar] colors`) using the built-in HSL palette picker.
+- Set per-tool startup defaults (`stroke_width`, `arrow_style`, `number_format`, `mosaic_strength`, `magnifier_zoom`, etc.).

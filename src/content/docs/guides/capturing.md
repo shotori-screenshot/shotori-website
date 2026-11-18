@@ -1,57 +1,63 @@
 ---
-title: Capturing
-description: How a capture works — the screen freezes, you drag a selection, and the result flows to wherever it's needed.
-sidebar:
-  order: 1
+title: Capturing & Regions
+description: Multi-monitor physical-pixel freezing, smart region & compositor window snapping, precision HUD aids, pre-selection targets, and headless captures.
+section: guides
+order: 1
 ---
 
-Press your keybind (or run `shotori`): **every screen freezes** and a
-dim overlay covers each one. Drag out a rectangle — the area inside
-stays crisp, the rest stays dimmed, and a size label follows the
-selection. When you let go, the toolbar appears below it with the
-actions: copy, save, OCR, pin, and long screenshot.
+Shotori captures frames directly from the Wayland compositor via `zwlr-screencopy-v1` at each monitor's native physical resolution, then composites an interactive `wlr-layer-shell` surface across every output simultaneously.
 
-## Making a selection
+## Multi-Monitor & Mixed HiDPI Geometries
 
-- **Drag** to select a region, then adjust it in place — drag the
-  edges or the corner handles until it fits.
-- **Smart regions**: as the pointer moves, Shotori detects the window
-  or panel under it and outlines it. Click to snap the selection to
-  it. Scroll the wheel to step out and in through the hierarchy —
-  element → window → whole screen. The switch lives in the settings
-  window (General) if you prefer plain rectangles.
-- **Ctrl+A** cycles the selection between the whole current screen and
-  the full desktop across all monitors.
-- **Esc** cancels the capture; nothing is written.
+Linux setups often combine a `2×` or `1.5×` laptop panel with a `1×` or rotated external monitor. Shotori tracks `wl_output` and `zxdg_output_v1` logical geometries alongside physical buffer dimensions:
 
-## Multi-monitor
+- Selections can **start on one monitor and end on another**.
+- Rotated (`90°`, `180°`, `270°`) and flipped outputs are transformed faithfully.
+- Exported screenshots preserve crisp physical pixel density without blurry compositor upscaling.
 
-Selections may span screens. Mixed scales and rotated outputs are
-handled — the overlay matches what your compositor reports, and the
-export stays pixel-accurate on every display.
+## Smart Region & Window Snapping
 
-## The toolbar
+Before you even drag, Shotori helps lock onto clean boundaries:
 
-The toolbar sits under the selection:
+1. **Compositor Window Snapping (`[capture] window_snap = true`)** — Queries IPC on **niri**, **sway** (`GET_TREE`), and **Hyprland** (`j/clients`) to snap directly to window bounds.
+2. **Pixel Smart Regions (`smart_region = true`)** — Detects UI cards, panes, split views, and buttons directly from pixel edges. Hover over any element, roll the **mouse wheel** to expand or narrow through nested containers, and click once to commit the selection.
 
-- **Copy** (Enter or Ctrl+C) — the image goes to the clipboard.
-- **Save** (Ctrl+S) — a system "save as" dialog (via
-  `xdg-desktop-portal`) picks the file and format.
-- **OCR** (Ctrl+O) — read the text inside the selection. See
-  [OCR](ocr/).
-- **Pin** (Ctrl+P) — float the selection above everything. See
-  [Pinning](pin/).
-- **Long screenshot** (Ctrl+L) — stitch a scrolling page. See
-  [Long screenshots](long-screenshots/).
-- **Annotate** first if you like — shapes, arrows, text and more. See
-  [Annotating](annotating/).
-- **Settings** (Ctrl+,) and **Cancel** (Esc) close out the row.
+## Precision HUD Controls
 
-You can hide or reorder any of these buttons in the settings window —
-see [Settings](../reference/settings/). Hidden buttons keep their
-keyboard shortcuts.
+Configure visual aiming aids in `shotori settings capture` or `~/.config/shotori/settings.toml`:
 
-## Without the overlay
+- **Dimension Badge (`capture.size_label`)**: Switch between `"logical"` (`684 × 412`), `"physical"` (`1368 × 824 px`), `"bounds"` (`120, 80 · 684 × 412`), or `"hidden"`.
+- **Pixel Loupe (`capture.loupe`)**: Displays a `2×`–`8×` magnified pixel grid (`small`, `medium`, or `large`) whenever dragging selection corners or handles.
+- **Alignment Crosshair (`capture.crosshair`)**: Full-screen horizontal and vertical hairlines while aiming.
+- **Keep Overlay Open**: Enable `keep_open_after_copy` or `keep_open_after_save` when exporting multiple crops or variations from the same frozen frame.
 
-For scripts and automation, `shotori full` captures the entire desktop
-without any UI — see [Command line](../reference/cli/).
+## Pre-Selected Interactive Targets (`shotori gui`)
+
+Skip manual framing when you already know what you want to annotate:
+
+```bash
+shotori gui --window                  # Pre-select the focused window
+shotori gui --screen                  # Pre-select the focused monitor
+shotori gui --output DP-1             # Pre-select a named Wayland output
+shotori gui --region "100,200 800x600"# Pre-select explicit logical coordinates
+shotori gui --full                    # Pre-select the entire desktop
+shotori gui --delay 3 --window        # Wait 3s for context menus before freezing
+shotori gui --window --tool rectangle # Pre-select window and arm Rectangle immediately
+```
+
+## Headless Captures (`shotori full`)
+
+When you don't need interactive chrome at all, `shotori full` captures and exits immediately:
+
+```bash
+# Copy focused monitor to Wayland clipboard
+shotori full --screen
+
+# Save focused window to a directory with auto-generated filename
+shotori full --window --path ~/Pictures/Shotori
+
+# Stream PNG bytes to stdout for Unix pipelines (suppressing notifications)
+shotori full --region "0,0,1280,720" --stdout --no-notify | magick - -resize 50% thumb.png
+```
+
+See the [CLI Subcommands](../../reference/cli/) reference for every flag and geometry format.

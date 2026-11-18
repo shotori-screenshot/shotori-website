@@ -1,61 +1,64 @@
 ---
-title: Keyboard shortcuts
-description: Every default shortcut in the capture overlay, the long-capture session and pins — and how to rebind the main commands.
-sidebar:
-  order: 2
+title: Shortcuts & Gestures
+description: Default keyboard bindings, reserved overlay keys, and pointer/wheel gestures across selection, annotation, and floating pins.
+section: reference
+order: 2
 ---
 
-Shortcuts are one place Shotori refuses to surprise you: **Esc**
-always cancels, **Enter** always copies, and neither can be rebound.
+All 25 action and tool chords below can be customized in `shotori settings keys` or under `[keys]` in `~/.config/shotori/settings.toml`. Toolbar tooltips automatically reflect your custom bindings.
 
-## In the capture overlay
+## Reserved Keys
 
-| Key | Action |
+| Key | Behavior |
 | --- | --- |
-| `V` `R` `E` `L` `P` `A` | select, rectangle, ellipse, line, polyline, arrow |
-| `N` `B` `H` `M` `D` `T` | number, pencil, highlighter, mosaic, eraser, text |
-| `Ctrl+A` | cycle the selection: this screen → whole desktop |
-| `Ctrl+Z` | undo |
-| `Ctrl+Y` / `Ctrl+Shift+Z` | redo |
-| `Delete` / `Backspace` | delete the selected annotation |
-| `Ctrl+Shift+Del` | clear every annotation (one undoable step) |
-| `Enter` / `Ctrl+C` | copy to clipboard |
-| `Ctrl+S` | save |
-| `Ctrl+P` | pin |
-| `Ctrl+O` | OCR |
-| `Ctrl+L` | long screenshot |
-| `Ctrl+,` | settings |
-| `Esc` | cancel the capture |
+| <kbd>Enter</kbd> | Commit active text input, or **Copy selection to clipboard** and exit |
+| <kbd>Escape</kbd> | Dismiss the innermost active menu/popover/draft first, then exit capture or close pin |
 
-Enter also finishes a polyline while one is being drawn; with the
-text tool, Enter commits and Esc cancels the box.
+## Capture & Exit Chords
 
-The scroll wheel has two jobs: before a selection, it steps the
-smart-region hierarchy under the pointer; with a tool lit, it steps
-that tool's S/M/L size.
+| Action | Default Key | Settings Key (`[keys]`) |
+| --- | --- | --- |
+| Copy to clipboard | <kbd>Ctrl+C</kbd> | `copy` |
+| Save (dialog or direct save) | <kbd>Ctrl+S</kbd> | `save` |
+| Float as Pin | <kbd>Ctrl+P</kbd> | `pin` |
+| On-Device OCR | <kbd>Ctrl+O</kbd> | `ocr` |
+| Scan QR Code | <kbd>Ctrl+Q</kbd> | `qr` |
+| Long Screenshot | <kbd>Ctrl+L</kbd> | `scroll` |
+| Select Focused Screen | <kbd>Ctrl+A</kbd> | `select_screen` |
+| Open Settings | <kbd>Ctrl+,</kbd> | `settings` |
 
-## Rebinding
+## Annotation Tool & History Keys
 
-The main commands — copy, save, pin, OCR, long screenshot, select
-screen and settings — are rebindable in **Settings → Keys**: click a
-row, press the new chord, done. Overrides are stored in
-`settings.toml` under `[keys]`; see
-[Settings](settings/).
+| Tool / Action | Default Key | Settings Key (`[keys]`) |
+| --- | --- | --- |
+| Select / Move tool | <kbd>V</kbd> | `tool_select` |
+| Rectangle | <kbd>R</kbd> | `tool_rectangle` |
+| Ellipse | <kbd>E</kbd> | `tool_ellipse` |
+| Line | <kbd>L</kbd> | `tool_line` |
+| Polyline | <kbd>P</kbd> | `tool_polyline` |
+| Arrow | <kbd>A</kbd> | `tool_arrow` |
+| Sequence Badge | <kbd>N</kbd> | `tool_number` |
+| Pencil | <kbd>B</kbd> | `tool_pencil` |
+| Highlighter | <kbd>H</kbd> | `tool_highlighter` |
+| Mosaic / Blur | <kbd>M</kbd> | `tool_mosaic` |
+| Magnifier Lens | <kbd>G</kbd> | `tool_magnifier` |
+| Spotlight | <kbd>Shift+H</kbd> | `tool_spotlight` |
+| Object Eraser | <kbd>D</kbd> | `tool_eraser` |
+| Text | <kbd>T</kbd> | `tool_text` |
+| Undo | <kbd>Ctrl+Z</kbd> | `undo` |
+| Redo | <kbd>Ctrl+Y</kbd> | `redo` |
+| Delete selected mark(s) | <kbd>Delete</kbd> | `delete` |
+| Clear all annotations | <kbd>Ctrl+Shift+Delete</kbd> | `clear` |
 
-## During a long capture
+## Pointer & Mouse Wheel Gestures
 
-| Key | Action |
-| --- | --- |
-| `Enter` / `Ctrl+C` | finish and copy |
-| `Ctrl+S` | finish and save |
-| `Space` | pause / resume sampling |
-| `Esc` | cancel |
-
-## On a pin
-
-| Key | Action |
-| --- | --- |
-| drag | move (across monitors) |
-| scroll | zoom |
-| `Shift+F10` | open the context menu |
-| `Esc` | close the menu, or the topmost pin |
+- **Smart-region hierarchy**: Before committing a selection, roll the **mouse wheel** while hovering to expand or shrink through nested detected UI containers; left-click to snap.
+- **Square / Circle / Angle constraints**: Hold <kbd>Shift</kbd> while drawing Rectangles, Ellipses, or Pencil strokes.
+- **Finish Polyline**: **Right-click** completes an in-progress multi-segment polyline.
+- **Multi-select marks**: <kbd>Shift</kbd>-click marks or sweep a marquee with the Select tool (<kbd>V</kbd>) — or <kbd>Shift</kbd>-drag when no drawing tool is armed.
+- **Nudge selected marks**: Use **Arrow keys** to nudge selected annotations pixel-by-pixel inside crop bounds.
+- **Tool sizing & lens zoom**:
+  - Roll the **mouse wheel** while an annotation tool is active to adjust its primary stroke width or size.
+  - Roll the **mouse wheel** directly over a **Magnifier** source or enlarged lens to change its `1×–8×` zoom.
+  - On **Spotlights**, use <kbd>Shift</kbd>+Wheel to resize the focus region and <kbd>Ctrl</kbd>+Wheel to adjust outline thickness.
+- **Floating Pin zoom**: Roll the **mouse wheel** (plus optional `pin.zoom_modifier`) over any floating pin window to zoom smoothly.

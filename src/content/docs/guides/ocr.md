@@ -1,45 +1,58 @@
 ---
-title: OCR
-description: Turn a selection into plain text with on-device recognition — no account, no upload, no cloud.
-sidebar:
-  order: 5
+title: On-Device OCR
+description: Extract English, Chinese, and multilingual text completely offline using bundled PP-OCRv6/v5 models or headless CLI pipelines.
+section: guides
+order: 5
 ---
 
-**OCR** (toolbar button or Ctrl+O) reads the text inside the selection
-and copies it to your clipboard. Select a paragraph, an error message,
-a paused video frame — the text lands in your clipboard as plain text.
+Shotori includes built-in optical character recognition powered by `rapidocr-core`. **Inference runs 100% locally on your CPU** — no cloud APIs, no accounts, no telemetry, and zero network traffic after the initial model download.
 
-## The first run
+## Interactive OCR (<kbd>Ctrl+O</kbd>)
 
-Recognition models are not bundled: the first time you press Ctrl+O,
-a dialog offers the download (~31 MB for the default model) with a
-progress bar, cancel and retry. The screenshot you OCR'd is frozen at
-press time, so the recognition runs on exactly the crop you selected
-once the model is ready. After that one download, nothing ever
-touches the network again.
+1. Run `shotori` and drag a selection around any text — an image, video frame, PDF scan, error dialog, or remote desktop window.
+2. Click the **OCR** button on the toolbar or press <kbd>Ctrl+O</kbd>.
+3. **First run only**: If the selected model is not yet cached in `~/.local/share/shotori/ocr-models` (`$XDG_DATA_HOME/shotori/ocr-models`), Shotori prompts to download it (~31 MB for the default `ppocrv6-small`), displaying a live progress bar and verifying SHA-256 digests before use.
+4. Recognized text is copied straight to your Wayland clipboard, with an optional desktop notification preview.
 
-## Privacy
+## Bundled Model Presets
 
-Models (PP-OCR) run entirely on your device via on-device inference.
-There is no telemetry and no cloud OCR — your screen is none of our
-business.
+Choose your preferred accuracy/speed tier in `shotori settings ocr` or `~/.config/shotori/settings.toml`:
 
-## Choosing a model
-
-The settings window (OCR page) offers six curated model sets — a
-speed/quality ladder plus language variants:
-
-| Model | Covers | Positioning |
+| Model ID | Tier | Best For |
 | --- | --- | --- |
-| PP-OCRv6 tiny | Chinese + English | fastest, smallest download |
-| PP-OCRv6 small | Chinese + English | balanced — **the default** |
-| PP-OCRv6 medium | Chinese + English | highest accuracy of the v6 line, slower |
-| PP-OCRv5 English (mobile) | English | faster and sharper on English-only text |
-| PP-OCRv5 Chinese/Japanese (mobile) | zh, en, ja, zh-Hant | adds Japanese/Traditional, mobile speed |
-| PP-OCRv5 Chinese/Japanese (server) | zh, en, ja, zh-Hant | adds Japanese/Traditional, top accuracy |
+| `ppocrv6-tiny` | Fastest | Quick upright UI labels and low-power laptops |
+| `ppocrv6-small` *(default)* | Balanced | Everyday multilingual / English + CJK screenshots (~31 MB) |
+| `ppocrv6-medium` | Higher accuracy | Dense paragraphs, small font sizes, stylized UI text |
+| `ppocrv5-en-mobile` | English compact | Dedicated Latin/English recognition |
+| `ppocrv5-ch-mobile` | Chinese + EN mobile | Lightweight Simplified Chinese & English |
+| `ppocrv5-ch-server` | Maximum accuracy | Heavy document scans and complex mixed CJK layouts |
 
-An "assume upright text" switch trades a little accuracy for speed on
-already-upright content.
+## Useful OCR Preferences
 
-See [Settings](../reference/settings/) for what lives in
-`settings.toml` and how it's applied.
+```toml
+[ocr]
+model = "ppocrv6-small"
+
+# Skip the 180° orientation classifier — faster for normal upright screenshots
+assume_upright = false
+
+# Join multi-line paragraphs with spaces instead of hard line breaks
+join_lines = false
+```
+
+## Headless CLI OCR (`shotori ocr`)
+
+Recognize text directly from an image file, `stdin`, or a live screen target without opening the interactive overlay:
+
+```bash
+# Recognize text from a file and print to stdout
+shotori ocr slide.png
+
+# Capture the focused window, auto-download models if missing, and copy to clipboard
+shotori ocr --download --window --clipboard
+
+# Pipe an image from stdin and write recognized text to a file
+cat scan.png | shotori ocr - --path notes.txt
+```
+
+Need to run your own fine-tuned ONNX detector, recognizer, or custom dictionary? See [Custom OCR Models](../../reference/ocr-custom-models/).

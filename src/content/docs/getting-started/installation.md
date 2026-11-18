@@ -1,61 +1,93 @@
 ---
-title: Installation
-description: Install Shotori from crates.io, the AUR, or GitHub Releases, and bind it to a key.
+title: Installation & Compositors
+description: Install Shotori from AUR, crates.io, or GitHub Releases, set up desktop integration, and bind shortcuts on Wayland compositors.
+section: getting-started
+order: 1
 ---
 
-## Requirements
+Shotori is a native Rust binary built on Wayland protocols (`zwlr-screencopy-v1` and `wlr-layer-shell-v1`) with a GPU-rendered UI powered by `gpui-kit`.
 
-- A wlroots-adjacent Wayland compositor (niri, sway, Hyprland, …)
-- `xdg-desktop-portal` for the save dialog (installed by default on most
-  desktops)
-- A notification daemon (dunst, mako, swaync, …) is optional
+## System Requirements
 
-## Install
+- **Wayland compositor** implementing `zwlr-screencopy-v1` — tested daily on **niri** and **Hyprland**, and compatible with **sway**, **river**, **labwc**, **Wayfire**, **KWin**, and **COSMIC**. *(GNOME Mutter and X11 are not supported.)*
+- **`xdg-desktop-portal`** for the native "Save As" file dialog (pre-installed on almost all modern Linux desktops; optional when [Direct Save](../../reference/settings/) is enabled).
+- **Notification daemon** *(optional)* — `mako`, `dunst`, `swaync`, or any `org.freedesktop.Notifications` service.
 
-```bash
-cargo install shotori        # crates.io
-paru -S shotori              # AUR (prebuilt binary)
-```
+## Install Shotori
 
-Or grab a binary from
-[GitHub Releases](https://github.com/shotori-screenshot/shotori/releases).
+### Arch Linux (AUR)
 
-### Desktop entry and icon
-
-For a launcher entry and desktop icon, run the following from the source tree
-or an extracted release archive, after putting `shotori` on your desktop's
-PATH:
+The AUR package installs the prebuilt stripped binary along with desktop launcher entries and icons automatically:
 
 ```bash
-sh scripts/install-desktop.sh   # installs to ~/.local/share; no root needed
+paru -S shotori
+# or with yay:
+yay -S shotori
 ```
 
-Packagers can use `DESTDIR="$pkgdir" sh scripts/install-desktop.sh /usr`.
-Tray and notification icons are embedded and work without this installation;
-AUR packages install the desktop resources automatically.
+### crates.io (Cargo)
 
-## Bind it to a key
+Build from source with a recent stable Rust toolchain (Edition 2024). Release builds strip symbol tables automatically:
 
-For example, in niri:
+```bash
+cargo install shotori
+```
+
+### GitHub Releases
+
+Download the latest prebuilt archive from [GitHub Releases](https://github.com/shotori-screenshot/shotori/releases) and place `shotori` on your `PATH` (for example `~/.local/bin/shotori`).
+
+### Desktop Launcher & Icons (Manual Builds)
+
+Tray and notification icons are embedded directly in the `shotori` binary and work with zero setup. If you installed via `cargo install` or a release tarball and want an application launcher entry (`shotori.desktop`), run from the repository or extracted archive:
+
+```bash
+sh scripts/install-desktop.sh
+```
+
+This installs into `~/.local/share` without requiring `root`. System packagers can pass a prefix and `DESTDIR`:
+
+```bash
+DESTDIR="$pkgdir" sh scripts/install-desktop.sh /usr
+```
+
+## Bind a Compositor Shortcut
+
+Screenshot tools feel best bound to a single chord. Add one of the snippets below to your compositor config:
+
+### niri (`~/.config/niri/config.kdl`)
 
 ```kdl
-Mod+Shift+S { spawn "shotori"; }
+binds {
+    Mod+Shift+S { spawn "shotori"; }
+    Print       { spawn "shotori" "full" "--screen" "--clipboard"; }
+    Mod+Print   { spawn "shotori" "gui" "--window" "--tool" "arrow"; }
+}
 ```
 
-`shotori tray` stays resident with a tray icon (StatusNotifierItem; works with
-waybar, KDE Plasma, and the GNOME appindicator extension).
+### Hyprland (`~/.config/hypr/hyprland.conf`)
 
-## Usage
+```ini
+bind = SUPER SHIFT, S, exec, shotori
+bind = , Print, exec, shotori full --screen --clipboard
+bind = SUPER, Print, exec, shotori gui --window
+```
 
-Run `shotori` (or `shotori gui`): every screen freezes, drag out a selection,
-and pick an action from the toolbar that appears below it — copy, save, OCR,
-pin, or long screenshot.
+### sway (`~/.config/sway/config`)
 
-## Next steps
+```ini
+bindsym $mod+Shift+s exec shotori
+bindsym Print exec shotori full --screen --clipboard
+```
 
-- [Capturing](../guides/capturing/) — the whole flow, including smart
-  region snapping and multi-monitor picks
-- [Keyboard shortcuts](../reference/shortcuts/) — the overlay is fully
-  keyboard-driven
-- [FAQ](../reference/faq/) — supported compositors, OCR privacy and
-  more
+## Optional Resident System Tray
+
+Run `shotori tray` in your session autostart to keep a `StatusNotifierItem` icon in Waybar, KDE Plasma, or GNOME AppIndicator:
+
+```bash
+shotori tray
+```
+
+Clicking the tray icon triggers an interactive capture; its context menu opens [Settings](../../reference/settings/) directly.
+
+Next, head to [Quick Start](../quick-start/) to walk through your first capture.

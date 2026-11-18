@@ -1,0 +1,81 @@
+---
+import { docHref, homeHref, type Locale } from '../../lib/docs-nav';
+import { t } from '../../lib/i18n';
+import { ShotoriLogo } from '../interactive/ShotoriIcons';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = t(locale);
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="border-t border-white/8 bg-[#07080c]">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <!-- Brand Summary -->
+      <div class="md:col-span-5 space-y-3.5">
+        <a href={homeHref(locale, base)} class="inline-flex items-center gap-2.5 text-white">
+          <ShotoriLogo className="h-7 w-7 rounded-md" />
+          <span class="text-base font-semibold tracking-tight">Shotori</span>
+        </a>
+        <p class="max-w-sm text-sm leading-relaxed text-[#8d93a8]">
+          {ui.footer.tagline}
+        </p>
+        <p class="font-mono text-xs text-[#696e84]">
+          {ui.footer.builtWith}
+        </p>
+      </div>
+
+      <!-- Docs Links -->
+      <div class="md:col-span-3 space-y-2.5 text-sm">
+        <div class="font-mono text-xs uppercase tracking-wider text-[#f3f4f8]">
+          {ui.footer.docsHeading}
+        </div>
+        <ul class="space-y-2 text-[#9ca1b4]">
+          <li><a href={docHref(locale, 'getting-started/installation', base)} class="hover:text-[#ff8533] transition">{locale === 'zh-cn' ? '安装与快捷键绑定' : 'Installation'}</a></li>
+          <li><a href={docHref(locale, 'guides/annotating', base)} class="hover:text-[#ff8533] transition">{locale === 'zh-cn' ? '标注与编辑工具' : 'Annotation Studio'}</a></li>
+          <li><a href={docHref(locale, 'guides/long-screenshots', base)} class="hover:text-[#ff8533] transition">{locale === 'zh-cn' ? '滚动长截图拼接' : 'Long Screenshots'}</a></li>
+          <li><a href={docHref(locale, 'reference/cli', base)} class="hover:text-[#ff8533] transition">{locale === 'zh-cn' ? 'CLI 命令行参考' : 'CLI Reference'}</a></li>
+          <li><a href={docHref(locale, 'reference/settings', base)} class="hover:text-[#ff8533] transition">{locale === 'zh-cn' ? '配置项与直接保存' : 'Settings & TOML'}</a></li>
+        </ul>
+      </div>
+
+      <!-- Project Links -->
+      <div class="md:col-span-2 space-y-2.5 text-sm">
+        <div class="font-mono text-xs uppercase tracking-wider text-[#f3f4f8]">
+          {ui.footer.projectHeading}
+        </div>
+        <ul class="space-y-2 text-[#9ca1b4]">
+          <li><a href="https://github.com/shotori-screenshot/shotori" target="_blank" rel="noreferrer" class="hover:text-white transition">GitHub</a></li>
+          <li><a href="https://github.com/shotori-screenshot/shotori/releases" target="_blank" rel="noreferrer" class="hover:text-white transition">Releases (v0.18.1)</a></li>
+          <li><a href="https://crates.io/crates/shotori" target="_blank" rel="noreferrer" class="hover:text-white transition">crates.io</a></li>
+          <li><a href="https://aur.archlinux.org/packages/shotori" target="_blank" rel="noreferrer" class="hover:text-white transition">AUR (shotori)</a></li>
+          <li><a href="https://github.com/shotori-screenshot/shotori/issues" target="_blank" rel="noreferrer" class="hover:text-white transition">Issues</a></li>
+        </ul>
+      </div>
+
+      <!-- Stack & Protocols -->
+      <div class="md:col-span-2 space-y-2.5 text-sm">
+        <div class="font-mono text-xs uppercase tracking-wider text-[#f3f4f8]">
+          {ui.footer.architectureHeading}
+        </div>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#8d93a8]">
+          <span class="rounded border border-white/8 bg-[#12141e] px-2 py-0.5">Rust 2024</span>
+          <span class="rounded border border-white/8 bg-[#12141e] px-2 py-0.5">gpui-kit 0.8</span>
+          <span class="rounded border border-white/8 bg-[#12141e] px-2 py-0.5">zwlr-screencopy</span>
+          <span class="rounded border border-white/8 bg-[#12141e] px-2 py-0.5">layer-shell</span>
+          <span class="rounded border border-white/8 bg-[#12141e] px-2 py-0.5">rapidocr</span>
+          <span class="rounded border border-white/8 bg-[#12141e] px-2 py-0.5">rqrr</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/6 pt-6 text-xs text-[#696e84]">
+      <span>{ui.footer.license}</span>
+      <span class="font-mono">shotori · Wayland-first screenshot tool</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,21 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <!-- Long (scrolling) capture. Doesn't exist in Lucide, so shotori
+       keeps its own: a tall page, a downward arrow and a dashed bottom
+       edge — the capture continues past the viewport. User-picked from
+       the candidate sheet (the earlier framed-page variant read as a
+       download glyph). -->
+  <rect x="5" y="2" width="14" height="20" rx="2" />
+  <path d="M12 6v7" />
+  <path d="m9 10 3 3 3-3" />
+  <path d="M8 17h8" stroke-dasharray="2.5 3" />
+</svg>

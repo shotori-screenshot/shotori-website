@@ -1,57 +1,64 @@
 ---
-title: 快捷键
-description: 截图覆盖层、长截图会话与贴图的全部默认快捷键，以及主命令的重绑方法。
-sidebar:
-  order: 2
+title: 快捷键与鼠标手势
+description: 交互遮罩、14 种标注工具、历史记录与浮动贴图的默认键位及滚轮/修饰键手势速查表。
+section: reference
+order: 2
 ---
 
-快捷键上 Shotori 拒绝任何意外：**Esc** 永远取消，**Enter** 永远
-复制，两者都不可重绑。
+下方全部 **25 项操作与工具快捷键**均可在 `shotori settings keys` 或 `~/.config/shotori/settings.toml` 的 `[keys]` 段中自由重绑，工具栏悬停提示也会实时同步显示你自定义的键位。
 
-## 截图覆盖层内
+## 系统保留键
 
-| 按键 | 动作 |
+| 按键 | 行为说明 |
 | --- | --- |
-| `V` `R` `E` `L` `P` `A` | 选择、矩形、椭圆、直线、折线、箭头 |
-| `N` `B` `H` `M` `D` `T` | 序号、画笔、荧光笔、马赛克、橡皮、文字 |
-| `Ctrl+A` | 循环选区：当前屏幕 → 全桌面 |
-| `Ctrl+Z` | 撤销 |
-| `Ctrl+Y` / `Ctrl+Shift+Z` | 重做 |
-| `Delete` / `Backspace` | 删除选中的标注 |
-| `Ctrl+Shift+Del` | 清空全部标注（可整体撤销） |
-| `Enter` / `Ctrl+C` | 复制进剪贴板 |
-| `Ctrl+S` | 保存 |
-| `Ctrl+P` | 贴图 |
-| `Ctrl+O` | OCR |
-| `Ctrl+L` | 长截图 |
-| `Ctrl+,` | 设置 |
-| `Esc` | 取消截图 |
+| <kbd>Enter</kbd> | 确认当前文字输入；若不在编辑框内，则**将选区复制到剪贴板**并退出 |
+| <kbd>Escape</kbd> | 逐层退出：优先关闭最内层下拉菜单/弹窗/未完成绘制，最后退出截图遮罩或关闭贴图 |
 
-绘制折线时 Enter 结束；文字工具下 Enter 提交、Esc 取消文本框。
+## 截图与导出快捷键
 
-滚轮身兼两职：选区出现前，在指针下方的智能选区层级间步进；
-工具点亮时，切换该工具的 S/M/L 粗细档位。
+| 操作 | 默认快捷键 | 配置键名 (`[keys]`) |
+| --- | --- | --- |
+| 复制到剪贴板 | <kbd>Ctrl+C</kbd> | `copy` |
+| 保存（弹窗或直接保存） | <kbd>Ctrl+S</kbd> | `save` |
+| 钉为桌面贴图 | <kbd>Ctrl+P</kbd> | `pin` |
+| 本地离线 OCR | <kbd>Ctrl+O</kbd> | `ocr` |
+| 扫描二维码 | <kbd>Ctrl+Q</kbd> | `qr` |
+| 开始滚动长截图 | <kbd>Ctrl+L</kbd> | `scroll` |
+| 全选当前焦点屏幕 | <kbd>Ctrl+A</kbd> | `select_screen` |
+| 打开图形化设置 | <kbd>Ctrl+,</kbd> | `settings` |
 
-## 重绑
+## 标注工具与编辑历史快捷键
 
-主命令——复制、保存、贴图、OCR、长截图、选定整屏、设置——都在
-**设置 → 快捷键** 里重绑：点一行，按下新的组合键即可。覆盖项存
-在 `settings.toml` 的 `[keys]` 下，见[设置](settings/)。
+| 工具 / 动作 | 默认快捷键 | 配置键名 (`[keys]`) |
+| --- | --- | --- |
+| 选择 / 移动工具 | <kbd>V</kbd> | `tool_select` |
+| 矩形 | <kbd>R</kbd> | `tool_rectangle` |
+| 椭圆 | <kbd>E</kbd> | `tool_ellipse` |
+| 直线 | <kbd>L</kbd> | `tool_line` |
+| 折线 | <kbd>P</kbd> | `tool_polyline` |
+| 箭头 | <kbd>A</kbd> | `tool_arrow` |
+| 序号气泡 | <kbd>N</kbd> | `tool_number` |
+| 画笔 | <kbd>B</kbd> | `tool_pencil` |
+| 荧光笔 | <kbd>H</kbd> | `tool_highlighter` |
+| 马赛克 / 模糊 | <kbd>M</kbd> | `tool_mosaic` |
+| 放大镜 | <kbd>G</kbd> | `tool_magnifier` |
+| 聚光灯 | <kbd>Shift+H</kbd> | `tool_spotlight` |
+| 整对象橡皮擦 | <kbd>D</kbd> | `tool_eraser` |
+| 文字标注 | <kbd>T</kbd> | `tool_text` |
+| 撤销 | <kbd>Ctrl+Z</kbd> | `undo` |
+| 重做 | <kbd>Ctrl+Y</kbd> | `redo` |
+| 删除选中标注 | <kbd>Delete</kbd> | `delete` |
+| 清空全部标注 | <kbd>Ctrl+Shift+Delete</kbd> | `clear` |
 
-## 长截图会话中
+## 鼠标与滚轮手势
 
-| 按键 | 动作 |
-| --- | --- |
-| `Enter` / `Ctrl+C` | 结束并复制 |
-| `Ctrl+S` | 结束并保存 |
-| `Space` | 暂停 / 继续采样 |
-| `Esc` | 取消 |
-
-## 贴图上
-
-| 按键 | 动作 |
-| --- | --- |
-| 拖动 | 移动（可跨屏） |
-| 滚轮 | 缩放 |
-| `Shift+F10` | 打开右键菜单 |
-| `Esc` | 关菜单；无菜单时关闭最上层贴图 |
+- **智能区域层级缩放**：尚未确定选区前，鼠标悬停滚动**滚轮**可在子控件与外层容器之间逐级放大或缩小识别框，左键单击即锁定。
+- **正圆 / 正方形 / 直线角度约束**：绘制矩形、椭圆或画笔时按住 <kbd>Shift</kbd>。
+- **结束多段折线**：绘制折线过程中**单击鼠标右键**完成当前折线。
+- **框选与多选标注**：使用选择工具 (<kbd>V</kbd>) 拖框，或按住 <kbd>Shift</kbd> 单击/拖拽多选多个图形一并移动。
+- **方向键像素微调**：选中一个或多个标注后，按**方向键**可逐像素平移微调位置。
+- **笔刷线宽与放大镜滚轮调节**：
+  - 激活普通绘图工具时滚动**鼠标滚轮**直接调节线宽或笔刷直径。
+  - 悬停在**放大镜**取样框或放大镜头内滚动**滚轮**调节 `1×–8×` 缩放倍率。
+  - 在**聚光灯**上使用 <kbd>Shift</kbd>+滚轮缩放高亮区域，<kbd>Ctrl</kbd>+滚轮调节描边粗细。
+- **置顶贴图缩放**：在桌面浮动贴图上滚动**鼠标滚轮**（可配修饰键 `pin.zoom_modifier`）平滑缩放贴图大小。

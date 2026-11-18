@@ -1,67 +1,113 @@
 ---
-title: Settings
-description: The settings window and ~/.config/shotori/settings.toml — toolbar layout, keybindings, OCR model, UI language.
-sidebar:
-  order: 3
+title: Settings & Direct Save
+description: Complete guide to shotori settings and ~/.config/shotori/settings.toml — direct save without dialogs, filename templates, toolbar editor, and notifications.
+section: reference
+order: 3
 ---
 
-Shotori's settings live in `~/.config/shotori/settings.toml`, managed
-by the settings window (`shotori settings`, the tray menu, or the
-toolbar's gear button). Hand edits are fine too — unknown keys and
-sections are preserved by the editor; comments are not.
+Shotori stores all behavioral preferences in `~/.config/shotori/settings.toml`. You can edit settings visually through **`shotori settings [PAGE]`** (or the tray menu) or edit the TOML file by hand — unknown keys are preserved safely.
 
-Changes apply the **next time you take a screenshot**: the capture
-overlay is a run-and-exit process, so there is deliberately no live
-reload — a half-edited file can never corrupt a running session. The
-settings window writes straight through to the file.
+## Direct Save Without Dialog (`[export]`)
 
-The General page has *Edit settings* / *Edit theme* buttons that open
-both files in your system editor (a missing file is materialized
-first).
-
-## What's configurable
-
-- **Toolbar** — which buttons appear on the selection toolbar's row
-  and in what order, edited by dragging. A button that's not listed is
-  hidden; its keyboard shortcut keeps working. `separator` entries
-  draw the thin group breaks. Known button ids: `select`, `rectangle`,
-  `ellipse`, `line`, `polyline`, `arrow`, `number`, `pencil`,
-  `highlighter`, `mosaic`, `eraser`, `text`, `clear`, `ocr`, `pin`,
-  `scroll`, `save`, `copy`, `settings`, `cancel`. The `[toolbar]`
-  section also carries `colors` — the seven swatches (opaque
-  `#RRGGBBAA`) the annotation palette offers.
-- **Keys** — rebind the main commands (copy, save, pin, OCR, long
-  screenshot, select screen, settings). See
-  [Keyboard shortcuts](shortcuts/).
-- **OCR** — the model set (see [OCR](../guides/ocr/)) and the
-  "assume upright text" speed toggle.
-- **General** — the UI language: Auto (follow the system), English or
-  简体中文; plus the smart-region switch and the config-file buttons.
-- **Appearance** — colors; see [Themes](themes/).
-
-## Example
+Enable `auto_save = true` to skip the `xdg-desktop-portal` file picker whenever you press <kbd>Ctrl+S</kbd> or click **Save**. Shotori writes directly to `save_dir` (default `~/Pictures/Shotori`) and appends collision-free `-1`, `-2` suffixes automatically if a file already exists:
 
 ```toml
-# ~/.config/shotori/settings.toml
-language = "auto"
+[export]
+save_dir = "~/Pictures/Shotori"
+auto_save = true
+remember_last_dir = false
 
+# Supports chrono strftime tokens plus {w} and {h} physical pixel dimensions:
+filename_template = "Shotori_%Y-%m-%d_%H-%M-%S_{w}x{h}"
+
+format = "png"               # "png" | "jpeg" | "webp" (clipboard/stdout always use PNG)
+png_compression = "balanced" # "fast" | "balanced" | "best"
+jpeg_quality = 90            # 1..=100
+copy_on_save = true          # Also copy PNG to clipboard whenever saving to disk
+```
+
+## General & Capture HUD (`[capture]`)
+
+```toml
+language = "auto"              # "auto" | "en" | "zh-CN"
+smart_region = true            # Pixel-edge smart hover & wheel hierarchy
+annotation_auto_select = true  # Select newly drawn marks immediately
+
+[capture]
+window_snap = true             # Snap to niri, sway, and Hyprland windows
+crosshair = false              # Full-screen alignment crosshairs
+size_label = "logical"         # "logical" | "physical" | "bounds" | "hidden"
+loupe = true                   # Corner/handle precision magnifier
+loupe_zoom = 3                 # 2..=8
+loupe_size = "medium"          # "small" | "medium" | "large"
+keep_open_after_copy = false
+keep_open_after_save = false
+reduce_motion = false
+```
+
+## Toolbar Layout & Palette (`[toolbar]`)
+
+All **23 toolbar items** (`select`, `rectangle`, `ellipse`, `line`, `polyline`, `arrow`, `number`, `pencil`, `highlighter`, `mosaic`, `magnifier`, `spotlight`, `eraser`, `text`, `clear`, `ocr`, `qr`, `pin`, `scroll`, `save`, `copy`, `settings`, `cancel`) plus `"separator"` dividers can be ordered freely:
+
+```toml
 [toolbar]
 items = [
-  "select", "rectangle", "arrow", "number",
-  "separator",
-  "ocr", "pin", "scroll", "save", "copy",
-  "separator",
+  "rectangle", "ellipse", "line", "polyline", "arrow",
+  "number", "pencil", "highlighter", "mosaic", "magnifier",
+  "eraser", "text", "clear", "separator",
+  "ocr", "qr", "pin", "scroll", "save", "copy", "separator",
   "settings", "cancel",
 ]
 
-[keys]
-pin = "ctrl-p"        # any valid chord; escape/enter are reserved
-
-[ocr]
-model = "ppocrv6-small"
-assume_upright = false
+# 7 opaque brush swatches (#RRGGBB or #RRGGBBAA with FF alpha)
+colors = [
+  "#FF4545FF", "#FF8A32FF", "#FFD43BFF", "#40C878FF",
+  "#409CFFFF", "#222222FF", "#FFFFFFFF",
+]
 ```
 
-Unknown button ids, unknown shortcut ids and invalid chords degrade to
-the factory default with a warning — a file written by a different
-Shotori version never bricks your shortcuts or toolbar.
+## Annotation Startup Defaults (`[annotation]`)
+
+```toml
+[annotation]
+text_wrap = "word"             # "word" | "character" | "none"
+renumber_on_delete = false     # Renumber remaining sequence badges on erase/delete
+default_color_index = 0        # 0..=6
+highlighter_color_index = 2    # 0..=6
+stroke_width = 3               # 1..=20
+highlighter_width = 20         # 8..=60
+highlighter_blend = "multiply" # "multiply" | "translucent"
+mosaic_strength = 16           # 4..=48
+eraser_size = 32               # 8..=96
+text_size = 24                 # 12..=72
+number_size = 32               # 16..=64
+number_format = "decimal"      # "decimal" | "alphabetic" | "roman"
+arrow_style = "open"           # "open" | "filled" | "triangle" | "outline" | "double_open" | "double_triangle" | "dimension"
+smooth_pencil = true
+spotlight_opacity = 55         # 0..=100
+magnifier_zoom = 2             # 1..=8
+```
+
+## Notifications, Pins & Long Capture
+
+```toml
+[notify]
+enabled = true
+on_copy = true
+on_save = true
+on_ocr = true
+on_qr = true
+show_thumbnail = true
+timeout_secs = 10 # 2..=30
+
+[pin]
+zoom_modifier = "none" # "none" | "ctrl" | "alt" | "shift"
+zoom_step = 12         # 5..=50
+show_border = true
+shadow = true
+snap_to_edge = false
+
+[scroll]
+default_axis = "vertical" # "vertical" | "horizontal"
+max_length = 20000        # 2000..=100000 logical pixels
+```

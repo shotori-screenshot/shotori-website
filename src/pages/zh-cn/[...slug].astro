@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+export async function getStaticPaths() {
+  const allDocs = await getCollection('docs');
+  const enDocs = allDocs.filter((entry) => !entry.id.startsWith('zh-cn/'));
+  const zhMap = new Map(
+    allDocs
+      .filter((entry) => entry.id.startsWith('zh-cn/'))
+      .map((entry) => [entry.id.replace(/^zh-cn\//, ''), entry])
+  );
+
+  return enDocs.map((enEntry) => {
+    const slug = enEntry.id;
+    const entry = zhMap.get(slug) ?? enEntry;
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<DocsLayout
+  locale="zh-cn"
+  slug={slug}
+  title={entry.data.title}
+  description={entry.data.description}
+  headings={headings}
+>
+  <Content />
+</DocsLayout>

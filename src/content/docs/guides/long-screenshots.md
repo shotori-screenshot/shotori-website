@@ -1,52 +1,40 @@
 ---
-title: Long screenshots
-description: Stitch a scrolling page into one image — you scroll, Shotori stitches, a live preview shows the result growing.
-sidebar:
-  order: 3
+title: Long Screenshots
+description: Stitch vertically or horizontally scrolling content into a single seamless image with a live side preview panel and corruption-proof frame matching.
+section: guides
+order: 4
 ---
 
-The long-screenshot action (toolbar button or Ctrl+L) turns the
-selection into a frame over the content. Scroll the page yourself;
-Shotori captures while you scroll and stitches every pass into one
-tall image. A side panel previews the result as it grows.
+Long screenshots (<kbd>Ctrl+L</kbd>) capture tall web pages, chat logs, terminal scrollback, wide tables, and documentation panes that extend beyond a single viewport.
 
-## You scroll, it stitches
+## Why Manual Scrolling?
 
-Shotori never injects scroll events: compositors coalesce injected
-wheel events per client, which makes reliable auto-scroll impossible
-to promise across apps. Manual scrolling works everywhere, today —
-including apps that block synthetic scroll events.
+Wayland compositors coalesce or rate-limit synthetic scroll events differently per client toolkit, making blind auto-scroll brittle across apps. With Shotori, **you scroll naturally** with your mouse wheel, touchpad, or scrollbar — and Shotori polls and stitches frames at ~35 fps in real time. You can even pan canvas viewers that don't respond to wheel events at all.
 
-You can also **drag the frame itself** over content that never
-scrolls — canvas viewers, image panes, maps.
+## Taking a Long Screenshot
 
-## Finishing
+1. Run `shotori` and frame **only the scrolling viewport** (exclude outer browser tab bars or OS docks when possible, though Shotori automatically handles edge-anchored sticky bars and stationary side columns).
+2. Click the **Long Screenshot** icon or press <kbd>Ctrl+L</kbd>.
+3. A **254 logical-px live preview panel** docks beside your selection (or onto a secondary monitor if the selection fills the screen width so `wlr-screencopy` never captures the preview over your content).
+4. Scroll steadily downward (or rightward after toggling the **Horizontal** axis). Watch the stitched sheet grow live in the preview strip!
+5. Finish with **Copy** (<kbd>Enter</kbd> / <kbd>Ctrl+C</kbd>), **Save** (<kbd>Ctrl+S</kbd>), or **Pin** (<kbd>Ctrl+P</kbd>).
 
-- **Enter** or **Ctrl+C** — finish and copy the stitched image.
-- **Ctrl+S** — finish and save it.
-- **Space** — pause or resume sampling without ending the session.
-- **Esc** — cancel and discard.
+## Live Preview Panel Controls
 
-## Reading the status chip
+- **Axis Switch (`Vertical` / `Horizontal`)**: Captures tall pages top-to-bottom or wide timelines/tables left-to-right (set default via `scroll.default_axis`).
+- **Pause / Resume**: Temporarily pause frame ingestion (for example while switching tabs or dismissing a popup) without ending the session.
+- **Minimap Scrubbing**: Drag or scroll along the preview panel's global scrollbar to inspect earlier sections of the stitched sheet; live-follow resumes automatically when you return to the leading edge.
+- **Non-Occluding Header**: Displays real-time stitched pixel length and session phase (`Waiting`, `Capturing`, `Paused`, `MaxLength`).
 
-A frame the matcher can't place never ends the session: nothing is
-written, the chip on the side panel says why, and the next frame that
-lines up folds in as if nothing happened.
+## Stitching Integrity Guarantees
 
-| Chip | What it means | What to do |
-| --- | --- | --- |
-| Waiting for scroll | nothing has moved for a moment — you paused to read | scroll to continue |
-| No overlap | you scrolled faster than one capture interval can bridge | scroll a touch slower — the base never moved, the next frame re-links |
-| Can't line up | the area won't sit still: an animation, a video, a repainting canvas | slower scrolling won't help; drag the frame over calmer content |
-| Can't advance | the region couldn't advance for a couple of seconds — a fixed bar, a video pane, content that never scrolls | drag the frame across it, or finish with the capture so far |
+Shotori's scroll matcher (`scroll_sheet`) enforces strict invariants so a glitchy frame never ruins what you already captured:
 
-A warning also clears itself the moment a still frame arrives or a
-new one links up — pausing mid-flick never leaves the chip stuck.
+- **Refused frames write nothing**: If you flick past the overlap window at extreme speed, Shotori pauses and holds the exact prefix canvas byte-for-byte — simply nudge back slightly into the last seen area and stitching resumes seamlessly.
+- **Fixed-backdrop & sticky-chrome resilience**: Textured fixed wallpapers behind scrolling cards, sticky top/bottom headers, and stationary split-pane sidebars are detected and isolated rather than breaking alignment.
+- **Safe `MaxLength` hold**: Up to `scroll.max_length` logical pixels (default `20000`, configurable `2000..=100000`, bounded by a 512 MiB sheet ceiling). Hitting the limit pauses at `Max length` for confirmation instead of silently truncating.
 
-## When a session does stop early
+## Tips for Clean Results
 
-Only something structural ends a session: the capture region changed
-size mid-session, the compositor stopped delivering frames, or ten
-minutes went by. Whatever was stitched by then is never discarded —
-the partial image is copied (or saved, if Ctrl+S was queued) and a
-notification explains what happened.
+- Frame the **inner scrolling area** rather than unrelated video players or animated carousels.
+- Scroll at a comfortable, steady pace so consecutive frames retain visual overlap.

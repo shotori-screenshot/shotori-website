@@ -1,33 +1,51 @@
 ---
-title: Pinning
-description: Crop a selection into an always-on-top floating image that outlives the capture.
-sidebar:
-  order: 4
+title: Floating Pins
+description: Keep cropped screenshots, diagrams, and code snippets floating above your workspaces across monitors with smooth wheel zoom.
+section: guides
+order: 3
 ---
 
-**Pin** (toolbar button or Ctrl+P) crops the current selection into a
-floating, always-on-top image. The screenshot overlay closes; the pin
-stays — a reference screenshot hovering over your work.
+Instead of saving temporary reference files or juggling split windows, **Pin** (<kbd>Ctrl+P</kbd>) turns any selection — annotated or raw — into a borderless, always-on-top floating window that stays on your desktop after the screenshot overlay closes.
 
-## Working with pins
+## Creating a Pin
 
-- **Drag** a pin anywhere — including onto another monitor. It never
-  wanders off-screen entirely; some part of it always stays within
-  reach.
-- **Scroll to zoom**, from a postage stamp down to deep
-  pixel-peeping. The context menu's *Reset zoom* puts it back.
-- **Right-click** (or press Shift+F10) opens the menu with
-  **Copy**, **Reset zoom** and **Close**.
-- **Esc** closes the topmost pin.
+You can create floating pins from three places:
 
-Pins live until you close them — collect a few, arrange them across
-screens, and work against them.
+1. **Interactive Overlay**: Frame a region (add annotations if desired) and click the **Pin** button or press <kbd>Ctrl+P</kbd>.
+2. **Long-Screenshot Panel**: Finish a scrolling capture directly into a floating pin with <kbd>Ctrl+P</kbd> or the panel's Pin action.
+3. **Command Line (`shotori pin`)**: Float an existing image file, piped `stdin` bytes, or a headless screen target directly:
 
-## Pins and privacy
+```bash
+# Float an image file on a named monitor
+shotori pin architecture.png --output DP-2
 
-Pins are plain windows on your desktop; they are not uploaded,
-synced, or remembered after closing. Like everything else in Shotori,
-they exist only on your machine.
+# Float at exact global logical coordinates
+shotori pin palette.png --at 80,120
 
-For annotations before pinning, see [Annotating](annotating/) — the
-marks are baked into the pinned image.
+# Capture and pin the currently focused window immediately
+shotori pin --window
+
+# Pipe PNG bytes from another tool into a desktop pin
+cat chart.png | shotori pin -
+```
+
+> When `shotori tray` or another pin process is already running, new `shotori pin` invocations hand off their image over a local Unix socket to the resident owner process automatically.
+
+## Interacting with Pins
+
+- **Move across monitors**: Drag anywhere inside a pin to reposition it, including across mixed-HiDPI output boundaries. Shotori tracks each monitor's physical capture scale so pins stay razor-sharp.
+- **Smooth Wheel Zoom**: Scroll the mouse wheel over a pin to scale it up or down (`pin.zoom_step`, default `12%` per notch). Require a modifier key (`ctrl`, `alt`, or `shift`) via `pin.zoom_modifier` if you prefer accidental-scroll protection.
+- **Dismiss**: Close an active pin with <kbd>Escape</kbd> or its context controls when you're done referencing it.
+
+## Pin Preferences (`[pin]`)
+
+Customize floating pin appearance and behavior in `shotori settings desktop` or `~/.config/shotori/settings.toml`:
+
+```toml
+[pin]
+zoom_modifier = "none" # "none" | "ctrl" | "alt" | "shift"
+zoom_step = 12         # 5..=50 (% per wheel notch; 12 = 1.12x)
+show_border = true     # Subtle accent-tinted frame (theme.pin_border)
+shadow = true          # Drop shadow for separation over bright/dark windows
+snap_to_edge = false   # Snap pin edges near screen boundaries
+```

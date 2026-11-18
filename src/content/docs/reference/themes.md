@@ -1,56 +1,58 @@
 ---
-title: Themes
-description: Built-in palettes and ~/.config/shotori/theme.toml — how to retint the overlay, toolbar and pins.
-sidebar:
-  order: 4
+title: Themes & Palettes
+description: Configure Shotori's 17 built-in dark and light color palettes or craft custom overrides in ~/.config/shotori/theme.toml.
+section: reference
+order: 4
 ---
 
-Shotori's colors live in `~/.config/shotori/theme.toml`, managed by
-the settings window's Appearance section. Hand edits are welcome —
-the editor only writes the keys you override, so both stay compatible.
+Shotori's appearance lives in `~/.config/shotori/theme.toml` (managed interactively on the **Appearance** page of `shotori settings`, or overridden per command via `shotori --theme <NAME|FILE>`).
 
-## Picking a base
+## Built-In Base Palettes
 
-`base` selects a complete palette — surfaces and control states switch
-together:
+Set `base` in `theme.toml` or pass `--theme <NAME>`:
 
-```toml
-base = "tokyo-night"
-```
+| Family | Dark Palettes | Light Palettes |
+| --- | --- | --- |
+| **Shotori Factory** | `shotori-dark` *(default)* | `shotori-light`, `high_contrast` |
+| **Catppuccin** | `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe` | `catppuccin-latte` |
+| **Tokyo Night** | `tokyo-night` | `tokyo-night-day` |
+| **Rosé Pine** | `rose-pine` | `rose-pine-dawn` |
+| **Gruvbox** | `gruvbox-dark` | `gruvbox-light` |
+| **Community Classics** | `nord`, `dracula` | `solarized-light`, `github-light` |
 
-| `base` | |
-| --- | --- |
-| `shotori` | the default; follows the system (dark/light) |
-| `catppuccin-frappe` / `-macchiato` / `-mocha` / `-latte` | Catppuccin, all four flavors |
-| `dracula` | Dracula |
-| `gruvbox-dark` | Gruvbox |
-| `nord` | Nord |
-| `rose-pine` | Rosé Pine |
-| `tokyo-night` | Tokyo Night |
+> Each theme is a **fixed appearance** by design: choosing a light palette such as `catppuccin-latte` gives light chrome even on a dark desktop, and a screenshot never shifts look unexpectedly mid-day.
 
-## Overriding single fields
+## `theme.toml` Token Overrides
 
-Every other key is an optional override on top of the base. Colors
-are opaque `#RRGGBB` or `#RRGGBBAA`:
+`base` selects a complete surface ramp; every other field is an optional override on top of that base:
 
 ```toml
-base = "shotori"        # any subset of the fields below
+# ~/.config/shotori/theme.toml
+base = "shotori-dark"
+
+# Optional overrides (#RRGGBB or #RRGGBBAA):
 accent = "#FF6A00"
-dim_color = "#000000"   # the dim over the frozen screen
+dim_color = "#000000"
 dim_opacity = 0.55
+
 pin_border = "#FF6A0099"
+chip_bg = "#16161DE6"
+hint_text = "#AAAAAA"
+btn_text = "#EEEEEE"
+btn_hover_bg = "#FFFFFF26"
+
 toolbar_bg = "#202028"
 toolbar_text = "#E8E8EE"
+toolbar_border = "#3E3E4C"
 toolbar_hover = "#2C2C3A"
+toolbar_selected = "#3A2823"
+swatch_border = "#FFFFFF38"
 ```
 
-Derivation note: setting `accent` retints `pin_border` and
-`toolbar_selected` unless those are set explicitly.
+## Automatic Contrast & Accent Derivation
 
-## One-off themes
+- **`adapt_accent`**: If you override `accent` without explicitly setting `toolbar_selected` or `pin_border`, Shotori automatically mixes `12%` of your accent into `toolbar_bg` for `toolbar_selected` and retints `pin_border` to `60%` alpha.
+- **WCAG 4.5:1 Guarantee**: Badge text and selected button foregrounds check relative luminance automatically so custom bright or dark accents never produce unreadable icons.
+- **Inspecting Resolved Colors**: Run `shotori --theme nord --print-theme` to inspect every resolved RGBA value on stdout.
 
-`shotori --theme tokyo-night` (or `--theme path/to/theme.toml`) runs
-a single capture with that palette; `shotori --print-theme` prints
-the resolved colors and exits — handy when debugging a hand-edited
-file. `--no-config` skips the file pickup entirely. See
-[Command line](cli/).
+*(Note: the 7 annotation brush swatches are configured in `settings.toml` under `[toolbar] colors`, separate from UI chrome themes.)*
