@@ -16,6 +16,7 @@ export interface ShotoriThemePalette {
   toolbarHover: string;
   toolbarSelected: string;
   swatchBorder: string;
+  previewImage: string;
 }
 
 export const ANNOTATION_SWATCHES = [
@@ -47,6 +48,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#2C2C3A',
     toolbarSelected: '#3A2823',
     swatchBorder: 'rgba(255, 255, 255, 0.22)',
+    previewImage: 'media/themes/shotori-dark.webp',
   },
   {
     id: 'shotori-light',
@@ -66,6 +68,47 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#EAEDF2',
     toolbarSelected: '#FAE8DD',
     swatchBorder: 'rgba(0, 0, 0, 0.15)',
+    previewImage: 'media/themes/shotori-light.webp',
+  },
+  {
+    id: 'capsule-dark',
+    label: 'Capsule Dark',
+    family: 'Factory',
+    isDark: true,
+    accent: '#0A84FF',
+    pinBorder: 'rgba(10, 132, 255, 0.6)',
+    dimColor: '#000000',
+    dimOpacity: 0.42,
+    chipBg: 'rgba(28, 28, 30, 0.9)',
+    hintText: '#98989D',
+    btnText: '#F5F5F7',
+    toolbarBg: '#242426',
+    toolbarText: '#F5F5F7',
+    toolbarBorder: '#3A3A3C',
+    toolbarHover: '#323236',
+    toolbarSelected: '#1C2F47',
+    swatchBorder: 'rgba(255, 255, 255, 0.22)',
+    previewImage: 'media/themes/capsule-dark.webp',
+  },
+  {
+    id: 'capsule-light',
+    label: 'Capsule Light',
+    family: 'Factory',
+    isDark: false,
+    accent: '#007AFF',
+    pinBorder: 'rgba(0, 122, 255, 0.6)',
+    dimColor: '#000000',
+    dimOpacity: 0.42,
+    chipBg: 'rgba(245, 245, 247, 0.92)',
+    hintText: '#6E6E73',
+    btnText: '#1D1D1F',
+    toolbarBg: '#F5F5F7',
+    toolbarText: '#1D1D1F',
+    toolbarBorder: '#D2D2D7',
+    toolbarHover: '#E8E8ED',
+    toolbarSelected: '#DCEBFE',
+    swatchBorder: 'rgba(0, 0, 0, 0.15)',
+    previewImage: 'media/themes/capsule-light.webp',
   },
   {
     id: 'catppuccin-mocha',
@@ -85,6 +128,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#313244',
     toolbarSelected: '#322E46',
     swatchBorder: 'rgba(147, 153, 178, 0.35)',
+    previewImage: 'media/themes/catppuccin-mocha.webp',
   },
   {
     id: 'catppuccin-macchiato',
@@ -104,6 +148,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#363A4F',
     toolbarSelected: '#373550',
     swatchBorder: 'rgba(128, 135, 162, 0.35)',
+    previewImage: 'media/themes/catppuccin-macchiato.webp',
   },
   {
     id: 'catppuccin-frappe',
@@ -123,6 +168,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#414559',
     toolbarSelected: '#424059',
     swatchBorder: 'rgba(137, 147, 178, 0.35)',
+    previewImage: 'media/themes/catppuccin-frappe.webp',
   },
   {
     id: 'catppuccin-latte',
@@ -142,6 +188,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#E6E9EF',
     toolbarSelected: '#E2DAF4',
     swatchBorder: 'rgba(0, 0, 0, 0.15)',
+    previewImage: 'media/themes/catppuccin-latte.webp',
   },
   {
     id: 'tokyo-night',
@@ -161,6 +208,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#292E42',
     toolbarSelected: '#252B3F',
     swatchBorder: 'rgba(192, 202, 245, 0.22)',
+    previewImage: 'media/themes/tokyo-night.webp',
   },
   {
     id: 'tokyo-night-day',
@@ -180,6 +228,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#D2D5E0',
     toolbarSelected: '#CBD5E7',
     swatchBorder: 'rgba(55, 96, 191, 0.22)',
+    previewImage: 'media/themes/tokyo-night-day.webp',
   },
   {
     id: 'rose-pine',
@@ -199,6 +248,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#26233A',
     toolbarSelected: '#37263A',
     swatchBorder: 'rgba(224, 222, 244, 0.22)',
+    previewImage: 'media/themes/rose-pine.webp',
   },
   {
     id: 'rose-pine-dawn',
@@ -218,6 +268,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#F2E9E1',
     toolbarSelected: '#F6E7E4',
     swatchBorder: 'rgba(87, 82, 121, 0.15)',
+    previewImage: 'media/themes/rose-pine-dawn.webp',
   },
   {
     id: 'nord',
@@ -237,6 +288,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#3B4252',
     toolbarSelected: '#384451',
     swatchBorder: 'rgba(229, 233, 240, 0.22)',
+    previewImage: 'media/themes/nord.webp',
   },
   {
     id: 'dracula',
@@ -256,6 +308,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#363948',
     toolbarSelected: '#39364D',
     swatchBorder: 'rgba(248, 248, 242, 0.22)',
+    previewImage: 'media/themes/dracula.webp',
   },
   {
     id: 'gruvbox-dark',
@@ -275,6 +328,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#3C3836',
     toolbarSelected: '#413928',
     swatchBorder: 'rgba(251, 241, 199, 0.22)',
+    previewImage: 'media/themes/gruvbox-dark.webp',
   },
   {
     id: 'gruvbox-light',
@@ -294,6 +348,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#EBDBB2',
     toolbarSelected: '#DDE0BD',
     swatchBorder: 'rgba(60, 56, 54, 0.22)',
+    previewImage: 'media/themes/gruvbox-light.webp',
   },
   {
     id: 'solarized-light',
@@ -313,6 +368,7 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#EEE8D5',
     toolbarSelected: '#E3E9E0',
     swatchBorder: 'rgba(88, 110, 117, 0.15)',
+    previewImage: 'media/themes/solarized-light.webp',
   },
   {
     id: 'github-light',
@@ -332,5 +388,26 @@ export const BUILTIN_THEMES: ShotoriThemePalette[] = [
     toolbarHover: '#F6F8FA',
     toolbarSelected: '#E1EDFA',
     swatchBorder: 'rgba(31, 35, 40, 0.15)',
+    previewImage: 'media/themes/github-light.webp',
+  },
+  {
+    id: 'high_contrast',
+    label: 'High Contrast',
+    family: 'Accessibility',
+    isDark: false,
+    accent: '#FF6A00',
+    pinBorder: 'rgba(255, 106, 0, 0.6)',
+    dimColor: '#000000',
+    dimOpacity: 0.55,
+    chipBg: 'rgba(0, 0, 0, 0.98)',
+    hintText: '#FFFFFF',
+    btnText: '#FFFFFF',
+    toolbarBg: '#FFFFFF',
+    toolbarText: '#000000',
+    toolbarBorder: '#000000',
+    toolbarHover: '#D9D9D9',
+    toolbarSelected: '#FFEDE0',
+    swatchBorder: 'rgba(0, 0, 0, 0.35)',
+    previewImage: 'media/themes/high_contrast.webp',
   },
 ];

@@ -7,6 +7,8 @@ order: 3
 
 Shotori 的所有功能偏好保存在 `~/.config/shotori/settings.toml`。你既可以通过 **`shotori settings [PAGE]`**（或托盘菜单）图形化修改，也可以直接手改 TOML 文件（未知字段会被安全保留）。
 
+![Shotori 设置中心 — 截图与工具栏](/media/settings/capture.webp)
+
 ## 免弹窗直接保存 (`[export]`)
 
 开启 `auto_save = true` 后，点击工具栏**保存**或按下 <kbd>Ctrl+S</kbd> 将跳过系统文件选择框，直接写入 `save_dir`（默认 `~/Pictures/Shotori`），遇到重名文件会自动追加 `-1`、`-2` 无冲突后缀：

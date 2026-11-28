@@ -1,8 +1,8 @@
 ---
 import realScreenshot from '../../assets/screenshots/selection-and-pins.png';
 import CliPlayground from '../interactive/CliPlayground';
+import HeroStageShell from '../interactive/HeroStageShell';
 import InstallBar from '../interactive/InstallBar';
-import InteractiveCaptureStage from '../interactive/InteractiveCaptureStage';
 import ThemeStudio from '../interactive/ThemeStudio';
 import WorkflowWorkbench from '../interactive/WorkflowWorkbench';
 import SiteFooter from '../shell/SiteFooter.astro';
@@ -21,12 +21,118 @@ const ui = t(locale);
 const base = import.meta.env.BASE_URL;
 
 const compositors = [
-  { name: 'niri', status: isZh ? '主力实测 · IPC 窗口吸附' : 'Tested daily · IPC snap' },
-  { name: 'Hyprland', status: isZh ? '主力实测 · IPC 窗口吸附' : 'Tested daily · IPC snap' },
-  { name: 'sway', status: isZh ? 'i3 GET_TREE 窗口吸附' : 'i3 GET_TREE window snap' },
+  { name: 'niri', status: isZh ? '主力实测 · IPC 窗口吸附' : 'Daily-driven · IPC snap' },
+  { name: 'Hyprland', status: isZh ? '主力实测 · IPC 窗口吸附' : 'Daily-driven · IPC snap' },
+  { name: 'sway', status: isZh ? 'GET_TREE 窗口吸附' : 'GET_TREE window snap' },
   { name: 'river / labwc', status: isZh ? 'zwlr-screencopy 兼容' : 'zwlr-screencopy ready' },
   { name: 'Wayfire / COSMIC', status: isZh ? 'wlroots 协议层兼容' : 'Protocol compatible' },
 ];
+
+const oldStack = isZh
+  ? [
+      'grim + slurp + wl-copy + swappy + tesseract 自己写脚本拼装',
+      '混合缩放（1.25× / 2×）外接屏常见偏移或模糊',
+      '标注一旦画完即栅格化，画歪了只能撤销重来',
+      'Wayland 长期缺少好用的跨屏置顶贴图与滚动长截图',
+    ]
+  : [
+      'Chaining grim + slurp + wl-copy + swappy + tesseract in shell scripts',
+      'Blurry crops or coordinate drift across mixed 1× / 1.25× / 2× monitors',
+      'Rasterized marks you cannot move, recolor, or renumber once placed',
+      'No native cross-monitor pins or live scrolling capture on Wayland',
+    ];
+
+const shotoriStack = isZh
+  ? [
+      '单一 Rust + gpui-kit 原生二进制，装完即用，零拼装脚本',
+      '多显示器混合缩放与旋转屏按物理像素精确对齐',
+      '14 种矢量标注落笔后仍可随时选中移动、改色与整笔擦除',
+      '内置 254px 实时预览长截图、置顶贴图、本地离线 OCR 与二维码解码',
+    ]
+  : [
+      'One native Rust + gpui-kit binary — install once, bind one key',
+      'Physical-pixel precision across rotated and mixed-HiDPI outputs',
+      '14 live vector tools you can select, drag, recolor, and object-erase',
+      'Built-in 254px live long-capture, floating pins, offline OCR & QR',
+    ];
+
+const fullCapabilities = isZh
+  ? [
+      {
+        tag: '智能捕获',
+        title: 'IPC 窗口吸附与智能层级选区',
+        body: '悬停自动高亮窗口与 UI 子区域，滚轮逐层扩缩选区；支持延时截图、跨屏框选与 1×/1.25×/2× 混合 HiDPI 旋转屏对齐。',
+        href: 'guides/capturing',
+      },
+      {
+        tag: '矢量与光学标注',
+        title: '14 种可二次编辑标注与整笔橡皮',
+        body: '矩形、椭圆、直线、折线、7 种箭头、Rubik 序号气泡、中英 IME 文字、平滑画笔、正片叠底荧光笔、马赛克/模糊、1–8× 放大镜、聚光灯与整对象橡皮擦。',
+        href: 'guides/annotating',
+      },
+      {
+        tag: '零弹窗导出',
+        title: 'Ctrl+S 直接保存与文件名模板',
+        body: '支持 strftime 时间戳与 {w}×{h} 物理宽高模板、重名自动递增后缀、PNG/JPEG/WebP 格式选择以及保存时同步写入剪贴板。',
+        href: 'reference/settings',
+      },
+      {
+        tag: '常驻托盘与贴图',
+        title: 'StatusNotifierItem 系统托盘与 Socket 托管',
+        body: '原生适配 Waybar、KDE Plasma 与 GNOME AppIndicator；内嵌图标免 root 安装，多张置顶贴图自动共享轻量常驻宿主进程。',
+        href: 'guides/pin',
+      },
+      {
+        tag: '离线识别引擎',
+        title: '6 档官方 OCR 模型与自定义 ONNX',
+        body: 'PP-OCRv6 首次下载自动做 SHA-256 校验，此后零字节联网；也支持在配置中挂接自定义 ONNX 文本检测/识别管道与二维码扫描。',
+        href: 'reference/ocr-custom-models',
+      },
+      {
+        tag: '可组合 CLI',
+        title: '全功能子命令与 Unix 管道串联',
+        body: '提供 gui / full / ocr / qr / pin / outputs / tray / settings 八大子命令，原生支持 stdout PNG 流、stdin (-) 管道与 JSON 拓扑查询。',
+        href: 'reference/cli',
+      },
+    ]
+  : [
+      {
+        tag: 'Smart Capture',
+        title: 'IPC window snap & smart UI hierarchy',
+        body: 'Hover to snap windows or nested UI containers, roll the wheel to expand/shrink regions, and stay pixel-exact across mixed 1×/1.25×/2× rotated outputs.',
+        href: 'guides/capturing',
+      },
+      {
+        tag: '14 Live Tools',
+        title: 'Post-editable vectors, redaction & optics',
+        body: 'Rect, Ellipse, Line, Polyline, 7 Arrows, Rubik Sequence Badges, CJK/IME Text, Pencil, Multiply Highlighter, Mosaic/Blur, 1–8× Magnifier, Spotlight, and Object Eraser.',
+        href: 'guides/annotating',
+      },
+      {
+        tag: 'Direct Save',
+        title: 'Zero-dialog Ctrl+S with filename templates',
+        body: 'Write directly to ~/Pictures/Shotori with strftime + {w}×{h} templates, collision-free suffixes, PNG/JPEG/WebP quality, and optional copy-on-save.',
+        href: 'reference/settings',
+      },
+      {
+        tag: 'Resident Tray',
+        title: 'StatusNotifierItem tray & shared pin host',
+        body: 'Speaks D-Bus StatusNotifierItem for Waybar, KDE Plasma, and GNOME AppIndicator with embedded icons and Unix-socket pin sharing.',
+        href: 'guides/pin',
+      },
+      {
+        tag: 'Private AI',
+        title: '6 verified OCR tiers + custom ONNX',
+        body: 'SHA-256-verified PP-OCRv6 models run 100% offline after one-time setup, alongside custom ONNX pipelines and instant local QR decoding.',
+        href: 'reference/ocr-custom-models',
+      },
+      {
+        tag: 'Composable CLI',
+        title: 'Eight subcommands built for Unix pipes',
+        body: 'Script gui, full, ocr, qr, pin, outputs --json, tray, and settings with native stdout PNG streaming, stdin (-) input, and slurp/X11 geometry.',
+        href: 'reference/cli',
+      },
+    ];
 ---
 
 <BaseLayout locale={locale}>
@@ -35,42 +141,39 @@ const compositors = [
   <main class="flex-1">
     <!-- HERO SECTION -->
     <section class="relative overflow-hidden border-b border-white/8 bg-optical-grid pt-12 pb-16 sm:pt-16 sm:pb-24">
-      <!-- Radial Ember Atmospheric Glow (Freeze-Safe Static Paint) -->
       <div
-        class="pointer-events-none absolute inset-x-0 -top-40 h-[480px] opacity-80"
-        style="background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 106, 0, 0.16), transparent 72%);"
+        class="pointer-events-none absolute inset-x-0 -top-44 h-[520px] opacity-80"
+        style="background: radial-gradient(ellipse 58% 48% at 50% 0%, rgba(255, 106, 0, 0.17), transparent 72%);"
       />
 
       <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <!-- Hero Copy + Install Bar -->
         <div class="mx-auto max-w-4xl text-center">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[#ff6a00]/35 bg-[#1b1516]/90 px-3.5 py-1 font-mono text-xs text-[#ff8533] shadow">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#ff6a00]/35 bg-[#1b1516]/90 px-3.5 py-1 font-mono text-xs text-[#ff8a3d]">
             <span class="h-1.5 w-1.5 rounded-full bg-[#ff6a00]" />
             <span>{ui.hero.eyebrow}</span>
           </div>
 
           <h1 class="mt-6 text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
             <span class="block">{ui.hero.titleLine1}</span>
-            <span class="block bg-gradient-to-r from-[#ff8533] via-[#ff6a00] to-[#ffb366] bg-clip-text text-transparent">
+            <span class="block bg-gradient-to-r from-[#ff8a3d] via-[#ff6a00] to-[#ffb366] bg-clip-text text-transparent">
               {ui.hero.titleLine2}
             </span>
           </h1>
 
-          <p class="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#a1a7bb]">
+          <p class="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#a4aabE]">
             {ui.hero.subtitle}
           </p>
 
           <!-- CTAs -->
           <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
             <a
-              href={docHref(locale, 'getting-started/installation', base)}
-              class="inline-flex items-center gap-2 rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-[#090a0f] shadow-[0_8px_30px_rgba(255,106,0,0.32)] hover:bg-[#fb7319] transition"
+              href="#install"
+              class="inline-flex items-center gap-2 rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-[#090a0f] shadow-[0_10px_32px_rgba(255,106,0,0.3)] hover:bg-[#fb7319] transition"
             >
               <span>{ui.hero.primaryCta}</span>
-              <span aria-hidden="true">→</span>
             </a>
             <a
-              href="#cli"
+              href={docHref(locale, 'getting-started/installation', base)}
               class="inline-flex items-center gap-2 rounded-xl border border-white/14 bg-[#141722] px-5 py-2.5 text-sm font-medium text-[#e4e7f2] hover:border-white/28 hover:bg-[#1a1e2c] transition"
             >
               <span>{ui.hero.secondaryCta}</span>
@@ -82,8 +185,8 @@ const compositors = [
             <InstallBar client:load locale={locale} />
           </div>
 
-          <!-- Technical Badges -->
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-[#787e96]">
+          <!-- Technical Footnote Badges -->
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-[#7a8098]">
             {ui.hero.protocols.map((badge) => (
               <span class="inline-flex items-center gap-1.5">
                 <span class="text-[#ff6a00]">+</span>
@@ -93,175 +196,205 @@ const compositors = [
           </div>
         </div>
 
-        <!-- LIVE WAYLAND CAPTURE STAGE -->
+        <!-- HERO LIVE FOOTAGE + SANDBOX STAGE -->
         <div id="stage" class="mt-12 sm:mt-14 scroll-mt-20">
-          <InteractiveCaptureStage
+          <HeroStageShell
             client:load
             locale={locale}
+            base={base}
             realScreenshotSrc={realScreenshot.src}
           />
         </div>
       </div>
     </section>
 
-    <!-- COMPOSITOR & NATIVE ARCHITECTURE STRIP -->
-    <section class="border-b border-white/8 bg-[#0c0e15] py-10">
+    <!-- WHY SHOTORI: ONE BINARY VS FIVE FRAGILE SCRIPTS -->
+    <section class="border-b border-white/8 bg-[#0c0e15] py-16 sm:py-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="max-w-md">
-            <div class="font-mono text-xs uppercase tracking-wider text-[#ff8533]">
-              {isZh ? 'Wayland 协议原生支持' : 'Built for wlroots & Layer-Shell'}
+        <div class="max-w-2xl mb-10">
+          <h2 class="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
+            {isZh
+              ? '告别五个零散工具拼装，一个原生二进制全搞定'
+              : 'One native binary instead of five fragile scripts.'}
+          </h2>
+          <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#9ca1b4]">
+            {isZh
+              ? '把平时在 Wayland 桌面需要东拼西凑的截图、标注、贴图、长截图、OCR 与扫码，收束成一条零延迟的肌肉记忆。'
+              : 'Replace brittle shell pipelines with a single GPU-rendered instrument tuned for modern wlroots desktops.'}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Traditional Wayland Stack -->
+          <div class="rounded-2xl border border-white/8 bg-[#10121a] p-6">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-white/8">
+              <span class="text-sm font-semibold text-[#9da3b8]">
+                {isZh ? '传统 Wayland 拼装工作流' : 'Typical Wayland script chain'}
+              </span>
+              <span class="font-mono text-[11px] text-[#6d738a]">grim | slurp | swappy | tesseract</span>
             </div>
-            <p class="mt-1 text-sm text-[#9ca1b4]">
+            <ul class="mt-4 space-y-3 text-sm text-[#8c92a8]">
+              {oldStack.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 font-mono text-xs text-[#696f86]">−</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Shotori Unified Stack -->
+          <div class="rounded-2xl border border-[#ff6a00]/35 bg-[#12141e] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-white/8">
+              <span class="text-sm font-semibold text-white">
+                {isZh ? 'Shotori 原生一体化工作流' : 'Shotori unified binary'}
+              </span>
+              <span class="rounded-full bg-[#ff6a00]/16 border border-[#ff6a00]/35 px-2.5 py-0.5 font-mono text-[11px] text-[#ff8a3d]">
+                shotori
+              </span>
+            </div>
+            <ul class="mt-4 space-y-3 text-sm text-[#dce1f0]">
+              {shotoriStack.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 font-mono text-xs text-[#ff6a00]">✓</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Compositor Matrix Strip -->
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {compositors.map((c) => (
+            <div class="rounded-xl border border-white/8 bg-[#11141e] px-3.5 py-2.5">
+              <div class="font-mono text-sm font-semibold text-white">{c.name}</div>
+              <div class="mt-0.5 text-[11px] text-[#8389a1]">{c.status}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE WORKFLOWS (EDITORIAL REAL-VIDEO SHOWCASE) -->
+    <section id="workflows" class="scroll-mt-20 border-b border-white/8 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-14">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
+            {isZh
+              ? '不只是框选复制：每一段实机录屏，都是你的日常桌面'
+              : 'Every destination after you draw a box, captured live.'}
+          </h2>
+          <p class="mt-3 text-base text-[#9ca1b4]">
+            {isZh
+              ? '以下全部演示画面均由自动化脚本在 2× HiDPI Wayland 环境实机录制，所见即所得。'
+              : 'Every clip below is recorded directly from Shotori running on a 2× HiDPI Wayland compositor — zero mockups.'}
+          </p>
+        </div>
+
+        <WorkflowWorkbench client:visible locale={locale} base={base} />
+
+        <!-- COMPLETE CAPABILITY COVERAGE GRID -->
+        <div class="mt-20 border-t border-white/8 pt-16">
+          <div class="max-w-2xl mb-9">
+            <h3 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
+              {isZh ? '面面俱到的全套能力一览' : 'Everything included in one binary.'}
+            </h3>
+            <p class="mt-2 text-sm sm:text-base text-[#9ca1b4]">
               {isZh
-                ? '跨显示器混合缩放 (1× / 1.25× / 2×)、旋转屏幕与跨屏框选均按物理像素精确对齐。'
-                : 'Mixed HiDPI scales (1×, 1.25×, 2×), rotated outputs, and cross-monitor selections stay pixel-exact.'}
+                ? '从底层多屏捕获到导出保存、托盘常驻与自定义模型，每一项细节均可直接点击查看完整文档。'
+                : 'From multi-monitor capture protocols to direct-save templates, tray hosting, and custom ONNX models — click any card for full docs.'}
             </p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 flex-1">
-            {compositors.map((c) => (
-              <div class="rounded-xl border border-white/8 bg-[#121520] px-3.5 py-2.5">
-                <div class="font-mono text-sm font-semibold text-white">{c.name}</div>
-                <div class="mt-0.5 text-[11px] text-[#7f859c]">{c.status}</div>
-              </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {fullCapabilities.map((cap) => (
+              <a
+                href={docHref(locale, cap.href, base)}
+                class="group flex flex-col justify-between rounded-2xl border border-white/8 bg-[#10121b] p-5 hover:border-[#ff6a00]/45 hover:bg-[#131622] transition"
+              >
+                <div>
+                  <span class="font-mono text-[11px] text-[#ff8533]">{cap.tag}</span>
+                  <h4 class="mt-2 text-base font-semibold text-white group-hover:text-[#ff944d] transition">
+                    {cap.title}
+                  </h4>
+                  <p class="mt-2 text-xs sm:text-[13.5px] leading-relaxed text-[#9ca1b4]">
+                    {cap.body}
+                  </p>
+                </div>
+                <div class="mt-4 font-mono text-[11px] text-[#7c8299] group-hover:text-[#dce1f0] transition">
+                  {isZh ? '查看文档 →' : 'Read guide →'}
+                </div>
+              </a>
             ))}
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WORKFLOW WORKBENCH (4 DEEP INTERACTIVE MODULES) -->
-    <section id="workflows" class="scroll-mt-20 border-b border-white/8 py-20 sm:py-24">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-12">
-          <div class="font-mono text-xs uppercase tracking-wider text-[#ff8533]">
-            {isZh ? '核心工作流 · 全部本机完成' : 'Core Workflows · 100% Local'}
-          </div>
-          <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-            {isZh
-              ? '不止于框选复制：四大高频桌面利器合一'
-              : 'Every post-capture destination, engineered without compromise.'}
-          </h2>
-          <p class="mt-3 text-base text-[#9ca1b4]">
-            {isZh
-              ? '从逐帧校验的长图拼接引擎，到离线 PP-OCRv6 与二维码解码、置顶贴图与整对象橡皮擦——无需在五六个零散小工具间来回拼凑。'
-              : 'Instead of chaining five fragile shell scripts, Shotori unifies region capture, post-editable annotations, floating pins, live scroll stitching, QR decoding, and offline OCR in a single native binary.'}
-          </p>
-        </div>
-
-        <WorkflowWorkbench client:visible locale={locale} />
-      </div>
-    </section>
-
-    <!-- THEME STUDIO -->
+    <!-- THEME STUDIO (ALL 19 REAL CAPTURED THEMES + LIVE TOKEN ENGINE) -->
     <section id="themes" class="scroll-mt-20 border-b border-white/8 bg-[#0b0d14] py-20 sm:py-24">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mb-10">
-          <div class="font-mono text-xs uppercase tracking-wider text-[#ff8533]">
-            {isZh ? '外观与主题系统' : 'Appearance & Theme Engine'}
-          </div>
-          <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
             {isZh
-              ? '内置 16+ 经典社区配色，一键实时预览'
-              : '16+ built-in palettes with automatic WCAG contrast.'}
+              ? '全部 19 套内置经典配色，每套均有实机 2× 截图'
+              : 'All 19 built-in palettes, each captured live at 2× HiDPI.'}
           </h2>
           <p class="mt-3 text-base text-[#9ca1b4]">
             {isZh
-              ? '无论是默认橙黑 Shotori Dark、Catppuccin 全家桶、Tokyo Night、Rosé Pine、Gruvbox 还是明亮壁纸专属浅色主题，均可即时切换。'
-              : 'Pick Shotori Dark, Shotori Light, Catppuccin, Tokyo Night, Rosé Pine, Nord, Dracula, Gruvbox, Solarized, or GitHub Light — or override individual tokens in theme.toml.'}
+              ? '涵盖 Shotori、Capsule、Catppuccin 全家桶、Tokyo Night、Rosé Pine、Gruvbox、Nord、Dracula、Solarized、GitHub Light 与高对比度主题；支持单字段覆写并自动保证 WCAG 4.5:1 对比度。'
+              : 'Shotori, Capsule, Catppuccin, Tokyo Night, Rosé Pine, Gruvbox, Nord, Dracula, Solarized, GitHub Light, and High Contrast — or override any token in theme.toml with automatic WCAG contrast.'}
           </p>
         </div>
 
-        <ThemeStudio client:visible locale={locale} />
+        <ThemeStudio client:visible locale={locale} base={base} />
       </div>
     </section>
 
-    <!-- CLI & COMPOSITOR AUTOMATION -->
+    <!-- CLI & COMPOSITOR KEYBIND BUILDER -->
     <section id="cli" class="scroll-mt-20 border-b border-white/8 py-20 sm:py-24">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mb-10">
-          <div class="font-mono text-xs uppercase tracking-wider text-[#ff8533]">
-            {isZh ? '可组合 CLI 与图形化设置' : 'Composable CLI & Settings Suite'}
-          </div>
-          <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
             {isZh
-              ? '既能图形化精雕细琢，也能融入 Unix 命令行管道'
-              : 'Interactive when you want chrome. Scriptable when you want pipes.'}
+              ? '勾选合成器快捷键，或融入 Unix 管道脚本'
+              : 'Generate compositor binds or pipe pixels through the CLI.'}
           </h2>
           <p class="mt-3 text-base text-[#9ca1b4]">
             {isZh
-              ? '预选窗口并挂载工具、无界面全屏/区域导出、命令行直接识别二维码或贴图，以及完整的 9 页图形化设置窗口 (shotori settings)。'
-              : 'Pre-select windows with an armed tool, pipe PNGs over stdout, run headless OCR/QR jobs, or customize all 25 shortcuts and direct-save templates in shotori settings.'}
+              ? '支持 niri / Hyprland / sway 一键生成键位配置；命令行也可直接无界面截图、识别文字、解码二维码或钉起贴图。'
+              : 'Build ready-to-paste keybinds for niri, Hyprland, or sway — or script headless captures, OCR, QR scans, and floating pins over stdout and stdin.'}
           </p>
         </div>
 
         <CliPlayground client:visible locale={locale} />
-
-        <!-- Direct Save & Settings Highlights Row -->
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="rounded-xl border border-white/8 bg-[#11131b] p-5">
-            <div class="font-mono text-xs text-[#ff8533]">export.auto_save = true</div>
-            <h3 class="mt-2 text-base font-semibold text-white">
-              {isZh ? '免弹窗一键直接保存' : 'Zero-Dialog Direct Save'}
-            </h3>
-            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#9ca1b4]">
-              {isZh
-                ? '按下 Ctrl+S 直接写入 ~/Pictures/Shotori，支持 strftime 时间戳与 {w}×{h} 尺寸模板、无冲突自动递增后缀及保存时同步复制。'
-                : 'Write straight to ~/Pictures/Shotori with strftime + {w}/{h} filename templates, collision-free suffixes, PNG/JPEG/WebP, and copy_on_save.'}
-            </p>
-          </div>
-
-          <div class="rounded-xl border border-white/8 bg-[#11131b] p-5">
-            <div class="font-mono text-xs text-[#ff8533]">[toolbar] items &amp; colors</div>
-            <h3 class="mt-2 text-base font-semibold text-white">
-              {isZh ? '可拖拽定制的 23 键工具栏' : 'Drag-and-Drop Toolbar Editor'}
-            </h3>
-            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#9ca1b4]">
-              {isZh
-                ? '在设置窗口自由拖拽排序或隐藏任意工具按钮（被隐藏工具的快捷键依然生效），并自定义 7 格标注调色板。'
-                : 'Reorder or hide any of the 23 toolbar actions visually in shotori settings (shortcuts stay active even for hidden buttons) and customize all 7 swatches.'}
-            </p>
-          </div>
-
-          <div class="rounded-xl border border-white/8 bg-[#11131b] p-5">
-            <div class="font-mono text-xs text-[#ff8533]">shotori tray · StatusNotifierItem</div>
-            <h3 class="mt-2 text-base font-semibold text-white">
-              {isZh ? '轻量系统托盘与常驻贴图宿主' : 'Optional Resident Tray'}
-            </h3>
-            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#9ca1b4]">
-              {isZh
-                ? '原生支持 Waybar、KDE Plasma 与 GNOME AppIndicator；内嵌图标无需 root 安装即可运行。'
-                : 'Speaks StatusNotifierItem over D-Bus for Waybar, KDE Plasma, and GNOME AppIndicator — icons are embedded directly in the binary.'}
-            </p>
-          </div>
-        </div>
       </div>
     </section>
 
     <!-- BOTTOM CTA -->
     <section class="py-16 sm:py-20 bg-dot-matrix">
       <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
           {isZh ? '准备好升级你的 Wayland 截图体验了吗？' : 'Ready for a sharper Wayland screenshot workflow?'}
         </h2>
         <p class="mx-auto mt-3 max-w-xl text-sm sm:text-base text-[#9ca1b4]">
           {isZh
-            ? 'Shotori 处于活跃开源迭代中（MIT 协议）。欢迎在 niri、Hyprland、sway 或你的合成器上体验并反馈！'
-            : 'Shotori is free, MIT-licensed, and actively developed. Try it on niri, Hyprland, sway, or your favorite wlroots compositor.'}
+            ? 'Shotori 以 MIT 协议开源并持续高频迭代。欢迎在 niri、Hyprland、sway 或你的合成器上体验与反馈。'
+            : 'Shotori is free, MIT-licensed, and actively maintained. Try it on niri, Hyprland, sway, or your favorite wlroots compositor.'}
         </p>
         <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
           <a
             href={docHref(locale, 'getting-started/installation', base)}
             class="rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-[#090a0f] hover:bg-[#fb7319] transition"
           >
-            {isZh ? '查看安装指南 →' : 'Get Started →'}
+            {isZh ? '查看安装与配置指南' : 'Installation Guide'}
           </a>
           <a
             href={docHref(locale, 'reference/shortcuts', base)}
             class="rounded-xl border border-white/14 bg-[#141722] px-5 py-2.5 text-sm font-medium text-[#e4e7f2] hover:border-white/28 transition"
           >
-            {isZh ? '浏览快捷键速查表' : 'View Shortcut Cheat Sheet'}
+            {isZh ? '浏览快捷键速查表' : 'Shortcut Cheat Sheet'}
           </a>
           <a
             href="https://github.com/shotori-screenshot/shotori"
@@ -269,7 +402,7 @@ const compositors = [
             rel="noreferrer"
             class="rounded-xl border border-white/14 bg-[#141722] px-5 py-2.5 text-sm font-medium text-[#e4e7f2] hover:border-white/28 transition"
           >
-            GitHub Repository
+            GitHub
           </a>
         </div>
       </div>

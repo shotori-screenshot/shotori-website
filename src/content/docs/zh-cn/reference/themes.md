@@ -1,17 +1,19 @@
 ---
 title: 主题与调色板
-description: 切换 Shotori 内置的 17 套深浅色主题，或在 ~/.config/shotori/theme.toml 中按令牌精细定制界面外观。
+description: 切换 Shotori 内置的 19 套深浅色主题，或在 ~/.config/shotori/theme.toml 中按令牌精细定制界面外观。
 section: reference
 order: 4
 ---
 
 Shotori 的界面配色存放在 `~/.config/shotori/theme.toml` 中，可通过 `shotori settings appearance` 图形化实时预览修改，也可在命令行传 `shotori --theme <NAME|FILE>` 临时指定。
 
+![Shotori 设置中心 — 外观与内置主题](/media/settings/appearance.webp)
+
 ## 内置基础主题一览 (`base`)
 
 | 系列 | 深色主题 (Dark) | 浅色主题 (Light) |
 | --- | --- | --- |
-| **Shotori 官方** | `shotori-dark` *（默认橙黑）* | `shotori-light`、`high_contrast` |
+| **Shotori 官方** | `shotori-dark` *（默认橙黑）*、`capsule-dark` | `shotori-light`、`capsule-light`、`high_contrast` |
 | **Catppuccin** | `catppuccin-mocha`、`catppuccin-macchiato`、`catppuccin-frappe` | `catppuccin-latte` |
 | **Tokyo Night** | `tokyo-night` | `tokyo-night-day` |
 | **Rosé Pine** | `rose-pine` | `rose-pine-dawn` |

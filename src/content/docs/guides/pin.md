@@ -7,6 +7,11 @@ order: 3
 
 Instead of saving temporary reference files or juggling split windows, **Pin** (<kbd>Ctrl+P</kbd>) turns any selection — annotated or raw — into a borderless, always-on-top floating window that stays on your desktop after the screenshot overlay closes.
 
+<video autoplay loop muted playsinline poster="/media/floating-pin-poster.webp">
+  <source src="/media/floating-pin.webm" type="video/webm" />
+  <source src="/media/floating-pin.mp4" type="video/mp4" />
+</video>
+
 ## Creating a Pin
 
 You can create floating pins from three places:

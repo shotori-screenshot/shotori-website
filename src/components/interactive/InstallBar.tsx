@@ -6,32 +6,39 @@ interface InstallOption {
   label: string;
   hint: { en: string; 'zh-cn': string };
   command: string;
+  link?: { href: string; text: { en: string; 'zh-cn': string } };
 }
 
 const OPTIONS: InstallOption[] = [
   {
     id: 'aur',
     label: 'AUR',
-    hint: { en: 'Arch Linux prebuilt binary + desktop entry', 'zh-cn': 'Arch Linux 预编译包（自动安装桌面图标）' },
+    hint: { en: 'Arch Linux prebuilt binary + desktop entry', 'zh-cn': 'Arch Linux 预编译包（自动装桌面入口）' },
     command: 'paru -S shotori',
   },
   {
     id: 'cargo',
     label: 'Cargo',
-    hint: { en: 'Build & strip from crates.io (Rust 2024)', 'zh-cn': '从 crates.io 编译安装（自动 strip 符号表）' },
+    hint: { en: 'Build & strip from crates.io (Rust 2024)', 'zh-cn': '从 crates.io 编译安装（自动 strip）' },
     command: 'cargo install shotori',
   },
   {
     id: 'niri',
     label: 'niri',
-    hint: { en: '~/.config/niri/config.kdl keybind', 'zh-cn': '写入 ~/.config/niri/config.kdl 绑定快捷键' },
+    hint: { en: '~/.config/niri/config.kdl keybind', 'zh-cn': '写入 ~/.config/niri/config.kdl' },
     command: 'Mod+Shift+S { spawn "shotori"; }',
   },
   {
     id: 'hyprland',
     label: 'Hyprland',
-    hint: { en: '~/.config/hypr/hyprland.conf keybind', 'zh-cn': '写入 ~/.config/hypr/hyprland.conf 绑定快捷键' },
+    hint: { en: '~/.config/hypr/hyprland.conf keybind', 'zh-cn': '写入 ~/.config/hypr/hyprland.conf' },
     command: 'bind = SUPER SHIFT, S, exec, shotori',
+  },
+  {
+    id: 'sway',
+    label: 'sway',
+    hint: { en: '~/.config/sway/config keybind', 'zh-cn': '写入 ~/.config/sway/config' },
+    command: 'bindsym $mod+Shift+s exec shotori',
   },
 ];
 
@@ -53,9 +60,12 @@ export default function InstallBar({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="w-full max-w-xl rounded-xl border border-[#2d3142] bg-[#12141d]/95 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
-      <div className="flex items-center justify-between gap-2 border-b border-white/8 px-2 pb-1.5">
-        <div className="flex items-center gap-1">
+    <div
+      id="install"
+      className="scroll-mt-24 w-full max-w-2xl rounded-2xl border border-white/12 bg-[#11141e]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 px-2 pb-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           {OPTIONS.map((opt, idx) => {
             const active = idx === selected;
             return (
@@ -66,7 +76,7 @@ export default function InstallBar({ locale }: { locale: Locale }) {
                   setSelected(idx);
                   setCopied(false);
                 }}
-                className={`rounded-md px-2.5 py-1 font-mono text-xs transition cursor-pointer ${
+                className={`rounded-lg px-2.5 py-1 font-mono text-xs transition cursor-pointer ${
                   active
                     ? 'bg-[#3a2823] text-[#ff8533] border border-[#ff6a00]/45 font-medium'
                     : 'text-[#8c92a7] hover:text-white border border-transparent hover:bg-white/5'
@@ -77,12 +87,12 @@ export default function InstallBar({ locale }: { locale: Locale }) {
             );
           })}
         </div>
-        <span className="hidden sm:inline text-[11px] text-[#70758a] truncate">
+        <span className="hidden sm:inline text-[11px] text-[#7c8299] truncate">
           {current.hint[locale]}
         </span>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-3 px-3.5 py-3">
         <div className="flex items-center gap-2.5 overflow-x-auto font-mono text-[13px] text-[#eef0f7]">
           <span className="select-none text-[#ff6a00]">$</span>
           <code className="whitespace-nowrap">{current.command}</code>
@@ -90,7 +100,7 @@ export default function InstallBar({ locale }: { locale: Locale }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1d202e] px-2.5 py-1.5 font-mono text-xs text-[#d6dae8] transition hover:border-[#ff6a00]/50 hover:bg-[#272a3b] hover:text-white cursor-pointer"
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1b1f2e] px-3 py-1.5 font-mono text-xs text-[#d6dae8] transition hover:border-[#ff6a00]/50 hover:bg-[#24293b] hover:text-white cursor-pointer"
         >
           {copied ? (
             <>

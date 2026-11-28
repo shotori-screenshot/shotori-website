@@ -7,6 +7,8 @@ order: 3
 
 Shotori stores all behavioral preferences in `~/.config/shotori/settings.toml`. You can edit settings visually through **`shotori settings [PAGE]`** (or the tray menu) or edit the TOML file by hand — unknown keys are preserved safely.
 
+![Shotori Settings — Toolbar & Capture](/media/settings/capture.webp)
+
 ## Direct Save Without Dialog (`[export]`)
 
 Enable `auto_save = true` to skip the `xdg-desktop-portal` file picker whenever you press <kbd>Ctrl+S</kbd> or click **Save**. Shotori writes directly to `save_dir` (default `~/Pictures/Shotori`) and appends collision-free `-1`, `-2` suffixes automatically if a file already exists:

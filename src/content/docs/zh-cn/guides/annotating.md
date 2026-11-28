@@ -7,6 +7,11 @@ order: 2
 
 Shotori 中的每一笔标注都是场景图中的独立可编辑对象，在最终导出前绝不会提前烤死在底图上。你可以随时点击选中已画好的图形进行移动、缩放、改色、多选编组或撤销重做。
 
+<video autoplay loop muted playsinline poster="/media/annotations-suite-poster.webp">
+  <source src="/media/annotations-suite.webm" type="video/webm" />
+  <source src="/media/annotations-suite.mp4" type="video/mp4" />
+</video>
+
 ## 14 种内置标注工具
 
 ### 几何图形与线条

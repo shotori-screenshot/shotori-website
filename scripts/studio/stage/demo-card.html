@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Shotori Inspect Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #101219;
+      color: #e4e8f4;
+      font-family: 'Inter', 'Noto Sans CJK SC', system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    .chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      padding: 0 14px;
+      background: #151822;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: #939ab2;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .wrap {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: #151926;
+      border: 1px solid rgba(255,255,255,0.085);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ff8533;
+      margin-bottom: 8px;
+    }
+    .ocr-box {
+      background: #0d1018;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 9px;
+      padding: 12px 14px;
+      line-height: 1.7;
+      font-size: 13.5px;
+      color: #f2f4fb;
+    }
+    .ocr-box .sub {
+      color: #b4bcd3;
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+    .qr-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .qr-frame {
+      width: 124px;
+      height: 124px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    .qr-info h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f6f8fd;
+    }
+    .qr-info p {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #9ba3bc;
+      margin-top: 5px;
+    }
+    .qr-url {
+      margin-top: 8px;
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #ff944d;
+      background: rgba(255,106,0,0.12);
+      border: 1px solid rgba(255,106,0,0.28);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .swatch {
+      flex: 1;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-end;
+      padding: 4px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <span>inspect · reference</span>
+    <span style="color:#40c878;">● ready</span>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="eyebrow">On-Device OCR Sample</div>
+      <div class="ocr-box">
+        <div>Wayland 原生截图工具 · Shotori</div>
+        <div class="sub">Offline PP-OCRv6 recognizes Chinese, English, and terminal snippets with zero cloud upload.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">QR Code Payload</div>
+      <div class="qr-row">
+        <div class="qr-frame">
+          <img src="./qr-shotori.svg" alt="Shotori QR" />
+        </div>
+        <div class="qr-info">
+          <h3>Scan directly on screen</h3>
+          <p>Press Ctrl+Q inside any selection to decode URLs, Wi-Fi, or OTP codes instantly.</p>
+          <span class="qr-url">shotori.mengh04.top</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Design Tokens · Pin Reference</div>
+      <div style="font-size:12.5px; color:#b2b9ce; line-height:1.5;">
+        Float palette swatches or specs above your editor with <strong style="color:#fff;">Ctrl+P</strong>.
+      </div>
+      <div class="swatch-row">
+        <div class="swatch" style="background:#ff6a00;">#FF6A00</div>
+        <div class="swatch" style="background:#202028;">#202028</div>
+        <div class="swatch" style="background:#40c878; color:#09140e;">#40C878</div>
+        <div class="swatch" style="background:#5c8aff;">#5C8AFF</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -7,6 +7,11 @@ order: 4
 
 Long screenshots (<kbd>Ctrl+L</kbd>) capture tall web pages, chat logs, terminal scrollback, wide tables, and documentation panes that extend beyond a single viewport.
 
+<video autoplay loop muted playsinline poster="/media/long-capture-poster.webp">
+  <source src="/media/long-capture.webm" type="video/webm" />
+  <source src="/media/long-capture.mp4" type="video/mp4" />
+</video>
+
 ## Why Manual Scrolling?
 
 Wayland compositors coalesce or rate-limit synthetic scroll events differently per client toolkit, making blind auto-scroll brittle across apps. With Shotori, **you scroll naturally** with your mouse wheel, touchpad, or scrollbar — and Shotori polls and stitches frames at ~35 fps in real time. You can even pan canvas viewers that don't respond to wheel events at all.

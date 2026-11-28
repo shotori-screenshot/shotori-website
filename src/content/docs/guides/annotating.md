@@ -7,6 +7,11 @@ order: 2
 
 Every annotation in Shotori is an object on a live scene graph — never baked prematurely into flat pixels while you work. You can draw, reselect, move, resize, restyle, group-drag, or undo any mark at any point before exporting.
 
+<video autoplay loop muted playsinline poster="/media/annotations-suite-poster.webp">
+  <source src="/media/annotations-suite.webm" type="video/webm" />
+  <source src="/media/annotations-suite.mp4" type="video/mp4" />
+</video>
+
 ## The 14 Annotation Tools
 
 ### Shapes & Lines

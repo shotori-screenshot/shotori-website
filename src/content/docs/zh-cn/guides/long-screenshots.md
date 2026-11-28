@@ -7,6 +7,11 @@ order: 4
 
 **长截图**（<kbd>Ctrl+L</kbd>）用于将超出一屏的长网页、聊天记录、终端历史输出或超宽表格拼合成一张完整高清大图。
 
+<video autoplay loop muted playsinline poster="/media/long-capture-poster.webp">
+  <source src="/media/long-capture.webm" type="video/webm" />
+  <source src="/media/long-capture.mp4" type="video/mp4" />
+</video>
+
 ## 为什么采用手动自然滚动？
 
 不同 Wayland 合成器与应用工具包（GTK、Qt、浏览器、终端）对注入虚拟滚轮事件的合并与限流策略各不相同，自动滚轮注入极易丢帧或失效。Shotori 采用**手动自然滚动 + ~35 fps 实时帧采样拼接**：你用自己最顺手的滚轮、触控板甚至拖拽画布平移，Shotori 在旁实时对齐融合，兼容所有应用。

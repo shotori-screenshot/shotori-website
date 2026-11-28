@@ -1,11 +1,13 @@
 ---
 title: Themes & Palettes
-description: Configure Shotori's 17 built-in dark and light color palettes or craft custom overrides in ~/.config/shotori/theme.toml.
+description: Configure Shotori's 19 built-in dark and light color palettes or craft custom overrides in ~/.config/shotori/theme.toml.
 section: reference
 order: 4
 ---
 
 Shotori's appearance lives in `~/.config/shotori/theme.toml` (managed interactively on the **Appearance** page of `shotori settings`, or overridden per command via `shotori --theme <NAME|FILE>`).
+
+![Shotori Settings — Appearance & Built-in Themes](/media/settings/appearance.webp)
 
 ## Built-In Base Palettes
 
@@ -13,7 +15,7 @@ Set `base` in `theme.toml` or pass `--theme <NAME>`:
 
 | Family | Dark Palettes | Light Palettes |
 | --- | --- | --- |
-| **Shotori Factory** | `shotori-dark` *(default)* | `shotori-light`, `high_contrast` |
+| **Shotori Factory** | `shotori-dark` *(default)*, `capsule-dark` | `shotori-light`, `capsule-light`, `high_contrast` |
 | **Catppuccin** | `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe` | `catppuccin-latte` |
 | **Tokyo Night** | `tokyo-night` | `tokyo-night-day` |
 | **Rosé Pine** | `rose-pine` | `rose-pine-dawn` |

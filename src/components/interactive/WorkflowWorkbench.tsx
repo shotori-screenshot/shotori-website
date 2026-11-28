@@ -1,197 +1,348 @@
 import React, { useState } from 'react';
 import type { Locale } from '../../lib/docs-nav';
-import { ToolbarIcon } from './ShotoriIcons';
+import { ToolbarIcon, type ToolbarIconId } from './ShotoriIcons';
 
-export default function WorkflowWorkbench({ locale }: { locale: Locale }) {
+interface Props {
+  locale: Locale;
+  base: string;
+}
+
+type SettingsTab =
+  | 'appearance'
+  | 'capture'
+  | 'annotation'
+  | 'export'
+  | 'desktop'
+  | 'keys'
+  | 'ocr'
+  | 'advanced'
+  | 'about';
+
+const TOOL_PILLS: { id: ToolbarIconId; key: string; en: string; zh: string }[] = [
+  { id: 'select', key: 'V', en: 'Select', zh: '选择编辑' },
+  { id: 'rectangle', key: 'R', en: 'Rect', zh: '矩形' },
+  { id: 'ellipse', key: 'E', en: 'Ellipse', zh: '椭圆' },
+  { id: 'line', key: 'L', en: 'Line', zh: '直线' },
+  { id: 'polyline', key: 'P', en: 'Polyline', zh: '折线' },
+  { id: 'arrow', key: 'A', en: '7 Arrows', zh: '7种箭头' },
+  { id: 'number', key: 'N', en: 'Badges', zh: '序号气泡' },
+  { id: 'text', key: 'T', en: 'IME Text', zh: '中英文字' },
+  { id: 'pencil', key: 'B', en: 'Pencil', zh: '平滑画笔' },
+  { id: 'highlighter', key: 'H', en: 'Highlight', zh: '荧光笔' },
+  { id: 'mosaic', key: 'M', en: 'Mosaic', zh: '马赛克/模糊' },
+  { id: 'magnifier', key: 'G', en: '1–8× Lens', zh: '放大镜' },
+  { id: 'spotlight', key: '⇧H', en: 'Spotlight', zh: '聚光灯' },
+  { id: 'eraser', key: 'D', en: 'Eraser', zh: '整对象橡皮' },
+];
+
+export default function WorkflowWorkbench({ locale, base }: Props) {
   const isZh = locale === 'zh-cn';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const media = (rel: string) => `${cleanBase}media/${rel}`;
 
-  // 1. Long Capture state
-  const [scrollSteps, setScrollSteps] = useState(3); // 1..6
-  const [scrollPaused, setScrollPaused] = useState(false);
-  const [scrollAxis, setScrollAxis] = useState<'vertical' | 'horizontal'>('vertical');
-
-  // 2. OCR & QR state
+  // OCR / QR interactive output preview
   const [decodeTab, setDecodeTab] = useState<'ocr' | 'qr'>('ocr');
   const [joinLines, setJoinLines] = useState(false);
 
-  // 3. Pin state
-  const [pinZoom, setPinZoom] = useState(112);
-  const [pinBorder, setPinBorder] = useState(true);
+  // All 9 Settings pages real-screenshot showcase tab
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('capture');
 
-  // 4. Sequence & Eraser state
+  // Sequence badge + whole-object eraser micro-demo
   const [seqFormat, setSeqFormat] = useState<'decimal' | 'alpha' | 'roman'>('decimal');
   const [deletedSecond, setDeletedSecond] = useState(false);
   const [renumberOnDelete, setRenumberOnDelete] = useState(true);
 
-  const stitchedPx = 640 + scrollSteps * 380;
-
   const formatBadge = (n: number) => {
     if (seqFormat === 'alpha') return String.fromCharCode(64 + n);
-    if (seqFormat === 'roman') return ['I', 'II', 'III', 'IV'][n - 1] ?? String(n);
+    if (seqFormat === 'roman') return ['I', 'II', 'III'][n - 1] ?? String(n);
     return String(n);
   };
 
-  const rawOcrLines = isZh
-    ? [
-        'zwlr_screencopy_frame_v1: 零拷贝物理像素捕获',
-        '推理引擎: rapidocr-core (PP-OCRv6-small, ~31 MB)',
-        '网络请求: 0 bytes · 完全离线本机推理',
-      ]
-    : [
-        'zwlr_screencopy_frame_v1: physical-scale frame capture',
-        'Engine: rapidocr-core (PP-OCRv6-small, ~31 MB cache)',
-        'Network after setup: 0 bytes · 100% on-device',
-      ];
-
-  const scrollBlocks = [
-    { id: '01', title: 'fn poll_frame(28ms)', meta: '35 fps budget · zero drift' },
-    { id: '02', title: 'fn match_foreground()', meta: 'ignores fixed backdrop & sticky bars' },
-    { id: '03', title: 'fn retry_outlier_band()', meta: 'recovers animated widgets safely' },
-    { id: '04', title: 'fn fold_into_sheet()', meta: 'exact prefix invariant · zero corruption' },
-    { id: '05', title: 'fn downscale_preview()', meta: '1/256 fixed-point area-box filter' },
-    { id: '06', title: 'Phase::MaxLength', meta: 'holds for confirmation instead of truncating' },
+  const rawOcrLines = [
+    'Wayland 原生截图工具 · Shotori',
+    'Offline PP-OCRv6 recognizes Chinese, English,',
+    'and terminal snippets with zero cloud upload.',
   ];
 
+  const settingsTabs: {
+    id: SettingsTab;
+    label: { en: string; 'zh-cn': string };
+    cmd: string;
+    caption: { en: string; 'zh-cn': string };
+  }[] = [
+    {
+      id: 'appearance',
+      label: { en: 'Appearance', 'zh-cn': '外观与语言' },
+      cmd: 'shotori settings appearance',
+      caption: {
+        en: 'Pick from all 19 built-in dark & light palettes (including Capsule & Catppuccin), switch UI language, or toggle reduced motion.',
+        'zh-cn': '内置 19 套深浅主题实时预览切换（含 Capsule、Catppuccin 等），支持中英界面与减弱动态效果。',
+      },
+    },
+    {
+      id: 'capture',
+      label: { en: 'Capture & Toolbar', 'zh-cn': '截图与工具栏' },
+      cmd: 'shotori settings capture',
+      caption: {
+        en: 'Drag to reorder or hide any of the 23 toolbar buttons visually (hidden tools keep their shortcuts), and tune smart-region & crosshair HUD.',
+        'zh-cn': '可视化拖拽排序或隐藏任意工具栏按钮（快捷键依然生效），并配置智能选区、窗口吸附与全屏参考线。',
+      },
+    },
+    {
+      id: 'annotation',
+      label: { en: 'Annotations', 'zh-cn': '标注与调色板' },
+      cmd: 'shotori settings annotation',
+      caption: {
+        en: 'Customize all 7 annotation color swatches, default fonts, pencil smoothing, highlighter blend mode, mosaic strength, and badge auto-renumbering.',
+        'zh-cn': '自定义 7 格标注调色板、默认字体、画笔平滑、荧光笔正片叠底、马赛克强度与序号删除自动重排。',
+      },
+    },
+    {
+      id: 'export',
+      label: { en: 'Export & Save', 'zh-cn': '保存与导出' },
+      cmd: 'shotori settings export',
+      caption: {
+        en: 'Enable zero-dialog direct save with strftime + {w}×{h} filename templates, PNG/JPEG/WebP quality, and simultaneous copy-on-save.',
+        'zh-cn': '开启免弹窗直接保存，自定义时间戳与物理宽高文件名模板、PNG/JPEG/WebP 格式及保存同步复制。',
+      },
+    },
+    {
+      id: 'desktop',
+      label: { en: 'Pins & Tray', 'zh-cn': '贴图、托盘与通知' },
+      cmd: 'shotori settings desktop',
+      caption: {
+        en: 'Configure floating pin borders, wheel-zoom step & modifier, desktop notification behavior, and resident system tray preferences.',
+        'zh-cn': '配置置顶贴图边框、滚轮缩放步长与修饰键、桌面通知策略与系统托盘行为。',
+      },
+    },
+    {
+      id: 'keys',
+      label: { en: '25 Shortcuts', 'zh-cn': '快捷键定制' },
+      cmd: 'shotori settings keys',
+      caption: {
+        en: 'Record and rebind all 25 capture, export, annotation tool, and undo/redo shortcuts directly — tooltips update automatically.',
+        'zh-cn': '直接录制修改全部 25 组截图出口、标注工具与撤销重做键位，工具栏悬浮提示自动同步更新。',
+      },
+    },
+    {
+      id: 'ocr',
+      label: { en: 'Offline OCR', 'zh-cn': '离线 OCR 模型' },
+      cmd: 'shotori settings ocr',
+      caption: {
+        en: 'Manage all 6 curated PP-OCRv6 model tiers with SHA-256 verification, line-joining behavior, or point to custom local ONNX models.',
+        'zh-cn': '一键管理 6 档官方 SHA-256 校验 PP-OCRv6 模型、换行拼接模式，或接入自定义本地 ONNX 模型管道。',
+      },
+    },
+    {
+      id: 'advanced',
+      label: { en: 'Advanced', 'zh-cn': '高级与长截图' },
+      cmd: 'shotori settings advanced',
+      caption: {
+        en: 'Fine-tune long-screenshot default axis, max height limit, pixel matching strictness, and compositor protocol diagnostics.',
+        'zh-cn': '微调滚动长截图默认方向、最大拼接长度、匹配策略与底层协议调试选项。',
+      },
+    },
+    {
+      id: 'about',
+      label: { en: 'About', 'zh-cn': '关于 Shotori' },
+      cmd: 'shotori settings about',
+      caption: {
+        en: 'Inspect installed version, license details, active Wayland protocol info, and quick links to documentation & issue tracker.',
+        'zh-cn': '查看当前版本、MIT 开源许可、Wayland 环境状态及文档与反馈入口。',
+      },
+    },
+  ];
+
+  const activeSettings = settingsTabs.find((s) => s.id === settingsTab) ?? settingsTabs[0];
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Card 1: Live Long-Screenshot Stitcher */}
-      <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11131b] p-6 shadow-xl">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6a00]/35 bg-[#3a2823]/60 px-3 py-1 font-mono text-xs text-[#ff8533]">
+    <div className="space-y-16 sm:space-y-20">
+      {/* ROW 1: Live Long-Capture */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-white/12 bg-[#0b0d14] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+          <div className="relative aspect-[16/9] w-full bg-[#0b0d14]">
+            <img
+              src={media('long-capture-poster.webp')}
+              alt={isZh ? 'Shotori 实时滚动长截图演示' : 'Shotori live long-capture demo'}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <video
+              className="relative z-10 block h-full w-full object-cover"
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster={media('long-capture-poster.webp')}
+            >
+              <source src={media('long-capture.webm')} type="video/webm" />
+              <source src={media('long-capture.mp4')} type="video/mp4" />
+            </video>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff6a00]/35 bg-[#2a1f1c] px-3 py-1 font-mono text-xs text-[#ff8a3d]">
               <ToolbarIcon id="scroll" size={14} />
-              {isZh ? '实时滚动长截图' : 'Live Long Capture'}
+              {isZh ? '滚动长截图' : 'Live Long Capture'}
             </span>
             <kbd>Ctrl + L</kbd>
           </div>
 
-          <h3 className="mt-4 text-xl font-semibold tracking-tight text-white">
+          <h3 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-white leading-tight">
             {isZh
-              ? '你负责自然滚动，Shotori 负责逐帧严密拼接'
-              : 'Scroll naturally. Watch the stitched sheet grow live.'}
+              ? '你只管自然滚动，绝不拼错一行'
+              : 'Scroll naturally. Never corrupt a single row.'}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca1b4]">
-            {isZh
-              ? '摒弃不可靠的合成滚轮注入：框选区域后亲自滚动页面，254px 侧边预览窗以 1/256 定点面积采样实时呈现长图，自动剥离固定背景与顶栏；遇到异常帧宁可拒绝写入也绝不污染画布。'
-              : 'Manual scrolling works reliably across every Wayland app. A 254px side panel previews the growing canvas with 1/256-px area-box downscaling, isolates scrolling cards over fixed backdrops, and refuses ambiguous frames rather than corrupting a single row.'}
-          </p>
-        </div>
 
-        {/* Interactive Stitch Simulator */}
-        <div className="mt-5 rounded-xl border border-[#2c3042] bg-[#0b0d14] p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/8">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => !scrollPaused && setScrollSteps((s) => (s < 6 ? s + 1 : 1))}
-                className="rounded-md bg-[#ff6a00] px-2.5 py-1 font-mono text-xs font-semibold text-[#0b0c10] hover:bg-[#fb7319] transition cursor-pointer"
-              >
-                {scrollSteps < 6
-                  ? isZh
-                    ? '+ 向下滚动一屏'
-                    : '+ Scroll Viewport'
-                  : isZh
-                    ? '↺ 重新开始拼接'
-                    : '↺ Restart Session'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setScrollPaused((p) => !p)}
-                className="rounded-md border border-white/12 bg-[#181b28] px-2.5 py-1 font-mono text-xs text-[#cfd3e2] hover:text-white cursor-pointer"
-              >
-                {scrollPaused ? (isZh ? '继续' : 'Resume') : isZh ? '暂停' : 'Pause'}
-              </button>
-            </div>
-            <div className="flex items-center gap-1 font-mono text-[11px]">
-              <button
-                type="button"
-                onClick={() => setScrollAxis((a) => (a === 'vertical' ? 'horizontal' : 'vertical'))}
-                className="rounded border border-white/10 bg-[#161926] px-2 py-0.5 text-[#9ca1b4] hover:text-white cursor-pointer"
-              >
-                {scrollAxis === 'vertical'
-                  ? isZh
-                    ? '方向: 纵向 ↕'
-                    : 'Axis: Vertical ↕'
-                  : isZh
-                    ? '方向: 横向 ↔'
-                    : 'Axis: Horizontal ↔'}
-              </button>
-            </div>
+          <p className="text-sm sm:text-[15px] leading-relaxed text-[#a1a7bb]">
+            {isZh
+              ? '放弃脆弱的合成滚轮注入：框选区域后按 Ctrl+L，亲自滚浏览器、终端或聊天窗口。右侧 254px 预览窗实时呈现变长的成图，自动忽略固定顶栏与静止背景；遇到动画干扰宁可跳过帧也不糊图。'
+              : 'No flaky synthetic scroll injection. Draw a region, hit Ctrl+L, and scroll any browser, terminal, or chat app yourself while a 254px live side panel stitches in real time — stripping sticky headers and rejecting ambiguous frames cleanly.'}
+          </p>
+
+          <ul className="space-y-2 pt-1 text-xs sm:text-sm text-[#c6ccde]">
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6a00]" />
+              <span>
+                {isZh
+                  ? '同时支持纵向与横向长图拼接，结束后可直接复制、保存或一键钉成贴图'
+                  : 'Vertical and horizontal axes, with instant Copy, Save, or Pin right from the preview bar'}
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff6a00]" />
+              <span>
+                {isZh
+                  ? '中途可随时暂停/继续、缩略图回看滑块检查前文，满长自动停驻确认'
+                  : 'Pause/resume mid-scroll, scrub the minimap to inspect earlier rows, and hold safely at max length'}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* ROW 2: 14-Tool Annotation Studio & Optical Suite */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="lg:col-span-5 order-2 lg:order-1 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff6a00]/35 bg-[#2a1f1c] px-3 py-1 font-mono text-xs text-[#ff8a3d]">
+              <ToolbarIcon id="magnifier" size={14} />
+              {isZh ? '14 种可编辑标注与光学套件' : '14 Editable Tools & Optics'}
+            </span>
+            <kbd>H / M / G / D</kbd>
           </div>
 
-          <div className="mt-3 grid grid-cols-12 gap-3 items-stretch">
-            {/* Scrolling Source Region */}
-            <div className="col-span-7 rounded-lg border border-[#ff6a00]/70 bg-[#121521] p-2.5 flex flex-col justify-between">
-              <div className="flex items-center justify-between rounded bg-[#1d2133] px-2 py-1 font-mono text-[10px] text-[#8d93a8]">
-                <span>{isZh ? '固定顶栏 (自动忽略)' : 'Sticky Header (Ignored)'}</span>
-                <span className="text-[#40C878]">FIXED</span>
-              </div>
-              <div className="my-2 space-y-1.5">
-                {scrollBlocks.slice(Math.max(0, scrollSteps - 2), scrollSteps + 1).map((blk) => (
-                  <div key={blk.id} className="rounded border border-white/6 bg-[#0d1019] px-2.5 py-1.5">
-                    <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="text-[#eef0f8]">{blk.title}</span>
-                      <span className="text-[#ff8533]">#{blk.id}</span>
-                    </div>
-                    <div className="text-[10px] text-[#7c8298]">{blk.meta}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="font-mono text-[10px] text-[#777c92] flex justify-between">
-                <span>1,040 × 640 px</span>
-                <span className="text-[#40C878]">✓ Folded</span>
-              </div>
-            </div>
+          <h3 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-white leading-tight">
+            {isZh
+              ? '荧光笔、马赛克、8× 放大镜与整笔橡皮擦一应俱全'
+              : 'Highlighter, mosaic, 8× magnifier lens, and whole-object eraser.'}
+          </h3>
 
-            {/* 254px Live Preview Side Panel */}
-            <div className="col-span-5 rounded-lg border border-[#3e3e4c] bg-[#202028] p-2.5 flex flex-col justify-between">
-              <div className="flex items-center justify-between border-b border-white/8 pb-1.5 font-mono text-[10px]">
-                <span className={scrollPaused ? 'text-[#FFD43B]' : 'text-[#40C878]'}>
-                  ● {scrollPaused ? (isZh ? '已暂停' : 'Paused') : isZh ? '拼接中' : 'Capturing'}
-                </span>
-                <span className="text-[#e8e8ee]">{stitchedPx.toLocaleString()} px</span>
-              </div>
+          <p className="text-sm sm:text-[15px] leading-relaxed text-[#a1a7bb]">
+            {isZh
+              ? '每一笔标注都是独立矢量对象而非烤死的像素：支持正片叠底荧光笔、区域/涂抹脱敏马赛克、1–8× 光学放大镜、聚光灯遮罩、Fcitx5/IBus 中英输入法文字，以及一划整对象擦除并自动重排后续序号。'
+              : 'Every mark lives on an editable scene graph: multiply highlighter, rectangle & brush mosaic, 1–8× optical magnifier lenses, spotlight masks, full CJK/IME text, and whole-object erasure with automatic sequence renumbering.'}
+          </p>
 
-              <div className="my-2 flex-1 rounded bg-[#13151e] p-1.5 flex gap-1.5">
-                <div className="flex-1 space-y-1">
-                  {scrollBlocks.slice(0, scrollSteps).map((blk, idx) => (
-                    <div
-                      key={blk.id}
-                      className={`h-3.5 rounded-sm px-1.5 flex items-center justify-between font-mono text-[9px] ${
-                        idx === scrollSteps - 1
-                          ? 'bg-[#3a2823] text-[#ff8533] border border-[#ff6a00]/50'
-                          : 'bg-[#1f2333] text-[#9ca1b4]'
-                      }`}
-                    >
-                      <span className="truncate">{blk.title}</span>
-                    </div>
-                  ))}
-                </div>
-                {/* Minimap Rail */}
-                <div className="w-1.5 rounded-full bg-white/8 relative overflow-hidden">
-                  <div
-                    className="w-full rounded-full bg-[#ff6a00]"
-                    style={{ height: `${Math.round((scrollSteps / 6) * 100)}%` }}
-                  />
-                </div>
-              </div>
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {TOOL_PILLS.map((tool) => (
+              <span
+                key={tool.id}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-[#121520] px-2 py-1 text-[11px] text-[#cfd5e7]"
+              >
+                <ToolbarIcon id={tool.id} size={12} className="text-[#ff8533]" />
+                <span>{isZh ? tool.zh : tool.en}</span>
+                <span className="font-mono text-[10px] text-[#7c8299]">{tool.key}</span>
+              </span>
+            ))}
+          </div>
+        </div>
 
-              <div className="flex items-center justify-end gap-1 pt-1 border-t border-white/8 text-[#e8e8ee]">
-                <span className="mr-auto font-mono text-[9px] text-[#8d92a8]">Pin / Save / Copy</span>
-                <span className="p-1 rounded bg-white/6"><ToolbarIcon id="pin" size={11} /></span>
-                <span className="p-1 rounded bg-white/6"><ToolbarIcon id="save" size={11} /></span>
-                <span className="p-1 rounded bg-[#ff6a00]/25 text-[#ff8533]"><ToolbarIcon id="copy" size={11} /></span>
-              </div>
-            </div>
+        <div className="lg:col-span-7 order-1 lg:order-2 overflow-hidden rounded-2xl border border-white/12 bg-[#0b0d14] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+          <div className="relative aspect-[16/9] w-full bg-[#0b0d14]">
+            <img
+              src={media('annotations-suite-poster.webp')}
+              alt={isZh ? 'Shotori 14 种标注工具实机演示' : 'Shotori 14-tool annotation studio demo'}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <video
+              className="relative z-10 block h-full w-full object-cover"
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster={media('annotations-suite-poster.webp')}
+            >
+              <source src={media('annotations-suite.webm')} type="video/webm" />
+              <source src={media('annotations-suite.mp4')} type="video/mp4" />
+            </video>
           </div>
         </div>
       </div>
 
-      {/* Card 2: Private On-Device OCR & v0.18.1 QR Scanner */}
-      <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11131b] p-6 shadow-xl">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex rounded-lg border border-white/10 bg-[#171a26] p-0.5">
+      {/* ROW 3: Floating Desktop Pins */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-white/12 bg-[#0b0d14] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+          <div className="relative aspect-[16/9] w-full bg-[#0b0d14]">
+            <img
+              src={media('floating-pin-poster.webp')}
+              alt={isZh ? 'Shotori 桌面置顶贴图演示' : 'Shotori floating desktop pin demo'}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <video
+              className="relative z-10 block h-full w-full object-cover"
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster={media('floating-pin-poster.webp')}
+            >
+              <source src={media('floating-pin.webm')} type="video/webm" />
+              <source src={media('floating-pin.mp4')} type="video/mp4" />
+            </video>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff6a00]/35 bg-[#2a1f1c] px-3 py-1 font-mono text-xs text-[#ff8a3d]">
+              <ToolbarIcon id="pin" size={14} />
+              {isZh ? '跨屏置顶贴图' : 'Floating Desktop Pins'}
+            </span>
+            <kbd>Ctrl + P</kbd>
+          </div>
+
+          <h3 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-white leading-tight">
+            {isZh
+              ? '把文档、设计稿或色板钉在屏幕最前'
+              : 'Keep specs, diffs, and references floating beside your code.'}
+          </h3>
+
+          <p className="text-sm sm:text-[15px] leading-relaxed text-[#a1a7bb]">
+            {isZh
+              ? '在选区里按下 Ctrl+P，截图立刻变成一块始终置顶的无边框浮窗。拖动它跨过不同缩放倍率的显示器，滚轮丝滑缩放（默认每格 12%），不用在两个窗口间反复 Alt+Tab。'
+              : 'Press Ctrl+P to turn any capture into a borderless always-on-top window that outlives the capture session. Drag across mixed-scale monitors, scroll to zoom smoothly, or float local PNGs straight from the CLI.'}
+          </p>
+
+          <div className="rounded-xl border border-white/8 bg-[#10131d] px-4 py-3 font-mono text-xs text-[#cfd4e5] flex items-center justify-between gap-3">
+            <span className="truncate">
+              <span className="text-[#ff6a00] select-none">$ </span>
+              shotori pin mockup.png --at 420,180
+            </span>
+            <span className="shrink-0 text-[11px] text-[#7f869f]">CLI ready</span>
+          </div>
+        </div>
+      </div>
+
+      {/* ROW 4: On-Device OCR & QR Decoder */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="lg:col-span-5 order-2 lg:order-1 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex rounded-lg border border-white/10 bg-[#141722] p-0.5">
               <button
                 type="button"
                 onClick={() => setDecodeTab('ocr')}
@@ -214,254 +365,200 @@ export default function WorkflowWorkbench({ locale }: { locale: Locale }) {
                 }`}
               >
                 <ToolbarIcon id="qr" size={13} />
-                QR Scanner · v0.18.1
+                QR Scanner
               </button>
             </div>
             <kbd>{decodeTab === 'ocr' ? 'Ctrl + O' : 'Ctrl + Q'}</kbd>
           </div>
 
-          <h3 className="mt-4 text-xl font-semibold tracking-tight text-white">
+          <h3 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-white leading-tight">
             {decodeTab === 'ocr'
               ? isZh
-                ? '100% 本地离线文字识别，零云端上传'
-                : 'Private on-device OCR. Nothing leaves your machine.'
+                ? '本地离线文字识别，零字节出网'
+                : 'Private on-device OCR. Zero bytes leave your machine.'
               : isZh
-                ? '框选或命令行一键解码二维码 (v0.18.1)'
-                : 'Instant QR decoding from overlay, file, or stdin.'}
+                ? '屏幕、本地图片或管道一键扫二维码'
+                : 'Decode QR codes from any selection, file, or pipe.'}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca1b4]">
+
+          <p className="text-sm leading-relaxed text-[#a1a7bb]">
             {decodeTab === 'ocr'
               ? isZh
-                ? '首次使用时一次性下载约 31 MB 的 PP-OCRv6 模型并做 SHA-256 校验，此后完全断网运行。内置 6 套官方模型预设，也支持挂载自定义 ONNX / rapidocr 管道。'
-                : 'Downloads a ~31 MB SHA-256-verified PP-OCRv6 model once on first run, then runs strictly offline. Ships 6 curated model tiers plus full custom ONNX pipeline support.'
+                ? '首次使用一次性拉取约 31 MB 并做 SHA-256 校验的 PP-OCRv6 模型，此后彻底断网运行。支持中英混排、代码片段，也能挂接自定义 ONNX 模型。'
+                : 'Downloads a ~31 MB SHA-256-verified PP-OCRv6 model once on first use, then runs 100% offline. Ships 6 curated tiers plus full custom ONNX pipeline support.'
               : isZh
-                ? 'v0.18.1 新增二维码出口：无论在截图工具栏按下 Ctrl+Q，还是执行 shotori qr [IMAGE] / 管道输入，解码文本都会直接送入剪贴板或标准输出。'
-                : 'New in v0.18.1: press Ctrl+Q in the capture overlay or run shotori qr [IMAGE] (or - for stdin) to decode QR payloads straight to clipboard or stdout.'}
+                ? '框选二维码按 Ctrl+Q，或在命令行执行 shotori qr，网址、Wi-Fi 凭据与 OTP 密钥立刻进入剪贴板或标准输出。'
+                : 'Frame any QR code and hit Ctrl+Q — or run shotori qr on an image file or stdin pipe — to extract URLs, Wi-Fi payloads, and OTP URIs locally.'}
           </p>
+
+          {/* Compact Decoded Output Preview */}
+          <div className="rounded-xl border border-white/10 bg-[#0d1018] p-3.5 space-y-2.5">
+            {decodeTab === 'ocr' ? (
+              <>
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-[#40C878]">● 0 bytes network · rapidocr-core</span>
+                  <label className="inline-flex items-center gap-1.5 text-[#c6ccde] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={joinLines}
+                      onChange={(e) => setJoinLines(e.target.checked)}
+                      className="accent-[#ff6a00]"
+                    />
+                    join_lines
+                  </label>
+                </div>
+                <pre className="overflow-x-auto rounded-lg border border-white/8 bg-[#121622] p-2.5 font-mono text-xs leading-relaxed text-[#e6eaf5]">
+                  {joinLines ? rawOcrLines.join(' ') : rawOcrLines.join('\n')}
+                </pre>
+              </>
+            ) : (
+              <>
+                <div className="font-mono text-[11px] text-[#8d93aa]">
+                  $ shotori qr --window --clipboard
+                </div>
+                <div className="rounded-lg border border-[#40C878]/25 bg-[#11191a] px-3 py-2 font-mono text-xs text-[#40C878] truncate">
+                  https://shotori.mengh04.top
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="mt-5 rounded-xl border border-[#2c3042] bg-[#0b0d14] p-4">
-          {decodeTab === 'ocr' ? (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5 text-xs">
-                <span className="font-mono text-[#7aa2f7]">model = &quot;ppocrv6-small&quot;</span>
-                <label className="inline-flex items-center gap-2 font-mono text-[11px] text-[#c5cadb] cursor-pointer">
+        <div className="lg:col-span-7 order-1 lg:order-2 overflow-hidden rounded-2xl border border-white/12 bg-[#0b0d14] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+          <div className="relative aspect-[16/9] w-full bg-[#0b0d14]">
+            <img
+              src={media('ocr-and-qr-poster.webp')}
+              alt={isZh ? 'Shotori 离线 OCR 与二维码识别演示' : 'Shotori offline OCR and QR demo'}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <video
+              className="relative z-10 block h-full w-full object-cover"
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster={media('ocr-and-qr-poster.webp')}
+            >
+              <source src={media('ocr-and-qr.webm')} type="video/webm" />
+              <source src={media('ocr-and-qr.mp4')} type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </div>
+
+      {/* ROW 5: Complete 9-Page Native Settings Center + Whole-Object Eraser Strip */}
+      <div className="rounded-2xl border border-white/10 bg-[#10121b] p-5 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div className="lg:col-span-5 flex flex-col justify-between gap-5">
+            <div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-white">
+                {isZh
+                  ? '完整 9 页图形化设置中心，告别手改配置'
+                  : 'Complete 9-page native Settings GUI — backed by clean TOML.'}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#9ca1b4]">
+                {activeSettings.caption[locale]}
+              </p>
+
+              {/* All 9 Settings Pages Switcher */}
+              <div className="mt-4 grid grid-cols-3 gap-1.5">
+                {settingsTabs.map((tab) => {
+                  const active = tab.id === settingsTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSettingsTab(tab.id)}
+                      className={`rounded-lg px-2.5 py-2 text-left text-[11.5px] font-medium transition cursor-pointer truncate ${
+                        active
+                          ? 'bg-[#2a1f1c] border border-[#ff6a00]/55 text-[#ff8a3d]'
+                          : 'bg-[#161924] border border-white/8 text-[#b5bccf] hover:border-white/18 hover:text-white'
+                      }`}
+                    >
+                      {tab.label[locale]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Interactive Sequence Badge & Object Eraser Mini-Demo */}
+            <div className="rounded-xl border border-white/8 bg-[#0b0d14] p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <div className="flex items-center gap-1">
+                  {(['decimal', 'alpha', 'roman'] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      onClick={() => setSeqFormat(fmt)}
+                      className={`rounded px-1.5 py-0.5 cursor-pointer transition ${
+                        seqFormat === fmt
+                          ? 'bg-[#3a2823] text-[#ff8533] border border-[#ff6a00]/45'
+                          : 'bg-[#161925] text-[#9ca1b4] border border-transparent hover:text-white'
+                      }`}
+                    >
+                      {fmt === 'decimal' ? '1·2·3' : fmt === 'alpha' ? 'A·B·C' : 'I·II·III'}
+                    </button>
+                  ))}
+                </div>
+                <label className="inline-flex items-center gap-1.5 text-[#a9b0c5] cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={joinLines}
-                    onChange={(e) => setJoinLines(e.target.checked)}
+                    checked={renumberOnDelete}
+                    onChange={(e) => setRenumberOnDelete(e.target.checked)}
                     className="accent-[#ff6a00]"
                   />
-                  ocr.join_lines = {String(joinLines)}
+                  {isZh ? '删除自动重排' : 'auto-renumber'}
                 </label>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-white/8 bg-[#121521] p-3 font-mono text-xs leading-relaxed text-[#e6e9f4]">
-                {joinLines ? rawOcrLines.join(' ') : rawOcrLines.join('\n')}
-              </pre>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#777c92]">
-                <span>~/.local/share/shotori/ocr-models</span>
-                <span className="text-[#40C878]">SHA-256 verified</span>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex items-center gap-4 rounded-lg border border-white/8 bg-[#121521] p-3">
-                <div className="shrink-0 rounded bg-white p-1.5">
-                  <svg width="52" height="52" viewBox="0 0 21 21" fill="#11131a">
-                    <path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2zm12-2h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2zM0 14h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3zM9 1h2v2H9V1zm0 4h1v3H9V5zm3-3h1v4h-1V2zm-2 7h3v2h-3V9zm4 0h2v3h-2V9zm3 2h3v2h-3v-2zM8 13h2v3H8v-3zm3 2h4v2h-4v-2zm5 1h2v4h-2v-4z" />
-                  </svg>
-                </div>
-                <div className="min-w-0 flex-1 font-mono text-xs">
-                  <div className="text-[11px] text-[#8d92a8]">$ shotori qr --window --clipboard</div>
-                  <div className="mt-1.5 truncate rounded bg-[#0b0d14] px-2.5 py-1.5 text-[#40C878]">
-                    https://shotori.mengh04.top/getting-started/installation/
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#777c92]">
-                <span>rqrr 0.11 · zero network</span>
-                <span className="text-[#ff8533]">IMAGE | stdin (-) | live screen</span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
 
-      {/* Card 3: Always-on-Top Floating Pins */}
-      <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11131b] p-6 shadow-xl">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6a00]/35 bg-[#3a2823]/60 px-3 py-1 font-mono text-xs text-[#ff8533]">
-              <ToolbarIcon id="pin" size={14} />
-              {isZh ? '跨屏置顶贴图' : 'Desktop Floating Pins'}
-            </span>
-            <kbd>Ctrl + P</kbd>
-          </div>
-          <h3 className="mt-4 text-xl font-semibold tracking-tight text-white">
-            {isZh
-              ? '把参考图钉在桌面最顶层，跨屏拖拽、滚轮缩放'
-              : 'Reference crops that float above every workspace.'}
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca1b4]">
-            {isZh
-              ? '截图界面退出后贴图依然保留在屏幕上。支持跨越不同物理缩放倍率的显示器、滚轮平滑缩放（默认每格 12%），长截图结束后也能一键直接钉成贴图。'
-              : 'Pins outlive the capture overlay so API specs, diffs, and color references stay right beside your editor. Drag across mixed-scale monitors, wheel-zoom smoothly, or pin straight from the CLI and scroll-capture panel.'}
-          </p>
-        </div>
-
-        <div className="mt-5 rounded-xl border border-[#2c3042] bg-[#0b0d14] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/8 font-mono text-xs">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPinZoom((z) => Math.max(76, z - 12))}
-                className="rounded border border-white/12 bg-[#171a27] px-2 py-0.5 text-[#cfd3e2] hover:text-white cursor-pointer"
-              >
-                −
-              </button>
-              <span className="w-14 text-center text-[#ff8533]">{pinZoom}%</span>
-              <button
-                type="button"
-                onClick={() => setPinZoom((z) => Math.min(148, z + 12))}
-                className="rounded border border-white/12 bg-[#171a27] px-2 py-0.5 text-[#cfd3e2] hover:text-white cursor-pointer"
-              >
-                +
-              </button>
-            </div>
-            <label className="inline-flex items-center gap-2 text-[11px] text-[#c5cadb] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={pinBorder}
-                onChange={(e) => setPinBorder(e.target.checked)}
-                className="accent-[#ff6a00]"
-              />
-              pin.show_border
-            </label>
-          </div>
-
-          <div className="mt-3 relative h-36 rounded-lg bg-[#121522] overflow-hidden border border-white/6 flex items-center justify-center">
-            {/* Simulated Dual-Monitor Seam */}
-            <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-white/12" />
-            <span className="absolute left-2.5 top-2 font-mono text-[10px] text-[#6d7288]">
-              DP-1 · 2.0×
-            </span>
-            <span className="absolute right-2.5 top-2 font-mono text-[10px] text-[#6d7288]">
-              HDMI-A-1 · 1.25×
-            </span>
-
-            {/* Floating Pin Card */}
-            <div
-              className="rounded-lg bg-[#191d2d] p-3 transition-transform shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
-              style={{
-                transform: `scale(${pinZoom / 100})`,
-                border: pinBorder ? '1.5px solid rgba(255, 106, 0, 0.7)' : '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <div className="font-mono text-[10px] text-[#ff8533] mb-1">
-                pin #1 · resident socket
-              </div>
-              <div className="font-mono text-xs text-[#e8ebf5]">
-                shotori pin spec.png --at 420,180
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Card 4: Post-Editable Annotations & Whole-Object Eraser */}
-      <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#11131b] p-6 shadow-xl">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ff6a00]/35 bg-[#3a2823]/60 px-3 py-1 font-mono text-xs text-[#ff8533]">
-              <ToolbarIcon id="number" size={14} />
-              {isZh ? '14 种可编辑标注与整对象橡皮' : '14 Editable Tools & Object Eraser'}
-            </span>
-            <kbd>R / A / N / D</kbd>
-          </div>
-          <h3 className="mt-4 text-xl font-semibold tracking-tight text-white">
-            {isZh
-              ? '落笔之后仍可移动、改色、重排编号与整笔擦除'
-              : 'Every mark stays live, selectable, and reversible.'}
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca1b4]">
-            {isZh
-              ? '涵盖矩形、椭圆、折线、7 种箭头轮廓、带引出箭头的 Rubik 序号气泡（支持 1/A/I 编号及删除自动重排）、1–8× 放大镜、聚光灯遮罩、马赛克与 v0.18 全新整对象橡皮擦。'
-              : 'Shapes, 7 arrow silhouettes, Rubik sequence badges with drag-out callouts, 1–8× magnifier lenses, spotlight masks, mosaic/blur, CJK/IME text, and whole-object Brush/Marquee erasure.'}
-          </p>
-        </div>
-
-        <div className="mt-5 rounded-xl border border-[#2c3042] bg-[#0b0d14] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/8 text-xs">
-            <div className="flex items-center gap-1 font-mono">
-              {(['decimal', 'alpha', 'roman'] as const).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  onClick={() => setSeqFormat(fmt)}
-                  className={`rounded px-2 py-0.5 transition cursor-pointer ${
-                    seqFormat === fmt
-                      ? 'bg-[#3a2823] text-[#ff8533] border border-[#ff6a00]/45'
-                      : 'bg-[#171a27] text-[#9ca1b4] hover:text-white border border-transparent'
-                  }`}
-                >
-                  {fmt === 'decimal' ? '1·2·3' : fmt === 'alpha' ? 'A·B·C' : 'I·II·III'}
-                </button>
-              ))}
-            </div>
-            <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#c5cadb] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={renumberOnDelete}
-                onChange={(e) => setRenumberOnDelete(e.target.checked)}
-                className="accent-[#ff6a00]"
-              />
-              renumber_on_delete
-            </label>
-          </div>
-
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-[#121522] p-3.5 border border-white/6">
-            <div className="flex items-center gap-4">
-              {/* Step 1 */}
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF4545] font-sans text-xs font-bold text-white ring-2 ring-white/90 shadow">
-                  {formatBadge(1)}
-                </span>
-                <span className="font-mono text-xs text-[#cfd3e2]">Capture</span>
-              </div>
-
-              {/* Step 2 (erasable!) */}
-              {!deletedSecond && (
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF8A32] font-sans text-xs font-bold text-white ring-2 ring-white/90 shadow">
-                    {formatBadge(2)}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF4545] text-[11px] font-bold text-white ring-2 ring-white/85">
+                    {formatBadge(1)}
                   </span>
-                  <span className="font-mono text-xs text-[#cfd3e2]">Annotate</span>
+                  {!deletedSecond && (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF8A32] text-[11px] font-bold text-white ring-2 ring-white/85">
+                      {formatBadge(2)}
+                    </span>
+                  )}
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#40C878] text-[11px] font-bold text-[#090a0f] ring-2 ring-white/85">
+                    {formatBadge(deletedSecond && renumberOnDelete ? 2 : 3)}
+                  </span>
                 </div>
-              )}
 
-              {/* Step 3 (renumbers to 2 when renumberOnDelete is true!) */}
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#40C878] font-sans text-xs font-bold text-[#0b0d14] ring-2 ring-white/90 shadow">
-                  {formatBadge(deletedSecond && renumberOnDelete ? 2 : 3)}
-                </span>
-                <span className="font-mono text-xs text-[#cfd3e2]">Export</span>
+                <button
+                  type="button"
+                  onClick={() => setDeletedSecond((d) => !d)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#171b29] px-2.5 py-1 font-mono text-[11px] text-[#dde1ee] hover:border-[#ff6a00]/50 transition cursor-pointer"
+                >
+                  <ToolbarIcon id="eraser" size={12} />
+                  {deletedSecond
+                    ? isZh
+                      ? '撤销擦除'
+                      : 'Undo'
+                    : isZh
+                      ? '整笔擦除 #2'
+                      : 'Erase #2'}
+                </button>
               </div>
             </div>
+          </div>
 
-            <button
-              type="button"
-              onClick={() => setDeletedSecond((d) => !d)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-[#1b1f2e] px-2.5 py-1.5 font-mono text-xs text-[#e4e7f2] hover:border-[#ff6a00]/50 cursor-pointer"
-            >
-              <ToolbarIcon id="eraser" size={13} />
-              {deletedSecond
-                ? isZh
-                  ? '撤销擦除 (Ctrl+Z)'
-                  : 'Undo Erase'
-                : isZh
-                  ? '擦除第 2 步'
-                  : 'Erase #2'}
-            </button>
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0b0d14] shadow-2xl">
+              <img
+                src={media(`settings/${activeSettings.id}.webp`)}
+                alt={activeSettings.label[locale]}
+                loading="lazy"
+                className="block aspect-[16/9] w-full object-cover"
+              />
+              <div className="flex items-center justify-between border-t border-white/8 bg-[#121520] px-3.5 py-2 font-mono text-[11px] text-[#8d93aa]">
+                <span>$ {activeSettings.cmd}</span>
+                <span>~/.config/shotori/settings.toml</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

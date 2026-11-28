@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>shotori/src/capture/stitch.rs — Zed</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #101219;
+      color: #dfe3f0;
+      font-family: 'Inter', 'Noto Sans CJK SC', system-ui, -apple-system, sans-serif;
+      overflow-y: auto;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+
+    .chrome {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      padding: 0 14px;
+      background: #151822;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: #8c93ab;
+    }
+    .dots { display: flex; gap: 7px; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+    .tab-row { display: flex; gap: 6px; align-items: center; }
+    .tab {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .tab.active {
+      background: #202434;
+      color: #f3f5fc;
+      border: 1px solid rgba(255, 106, 0, 0.35);
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 106, 0, 0.14);
+      color: #ff944d;
+      border: 1px solid rgba(255, 106, 0, 0.3);
+    }
+
+    .content {
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .code-card {
+      background: #141722;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: #191d2b;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #9ba3bc;
+    }
+    pre {
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.2px;
+      line-height: 1.65;
+      color: #d6dbed;
+      overflow: hidden;
+    }
+    .ln { color: #525970; user-select: none; display: inline-block; width: 24px; }
+    .kw { color: #c792ea; }
+    .fn { color: #82aaff; }
+    .ty { color: #ffcb6b; }
+    .str { color: #c3e88d; }
+    .cm { color: #676e95; font-style: italic; }
+    .num { color: #f78c6c; }
+    .hl-line {
+      display: block;
+      margin: 0 -16px;
+      padding: 0 16px;
+      background: rgba(255, 106, 0, 0.11);
+      border-left: 2px solid #ff6a00;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 650;
+      color: #f4f6fc;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title .idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #ff8533;
+      background: rgba(255, 106, 0, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .feed-card {
+      background: #141722;
+      border: 1px solid rgba(255,255,255,0.075);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #7c849d;
+    }
+    .feed-body {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #aeb5ca;
+    }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #1d2130;
+      color: #c7cde0;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      background: #171b28;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: #ff8533;
+    }
+    .metric-lbl {
+      font-size: 11px;
+      color: #8b92aa;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="dots">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <div class="tab-row" style="margin-left: 10px;">
+        <span class="tab active">capture/stitch.rs</span>
+        <span class="tab">overlay/toolbar.rs</span>
+        <span class="tab">theme.toml</span>
+      </div>
+    </div>
+    <span class="badge">Wayland · Rust 2024</span>
+  </div>
+
+  <div class="content">
+    <div class="code-card">
+      <div class="code-head">
+        <span>src/capture/stitch.rs · Live Scroll Engine</span>
+        <span>UTF-8 · LF · 60fps</span>
+      </div>
+      <pre><span class="ln">14</span><span class="kw">pub fn</span> <span class="fn">append_verified_frame</span>(sheet: &amp;<span class="kw">mut</span> <span class="ty">LongSheet</span>, frame: &amp;<span class="ty">RgbaFrame</span>) -&gt; <span class="ty">StitchOutcome</span> {
+<span class="ln">15</span>    <span class="kw">let</span> motion = <span class="fn">estimate_foreground_shift</span>(&amp;sheet.tail(), frame)?;
+<span class="hl-line"><span class="ln">16</span>    <span class="kw">if</span> motion.confidence &lt; <span class="num">0.94</span> || motion.is_outlier_band() {</span><span class="ln">17</span>        <span class="kw">return</span> <span class="ty">StitchOutcome</span>::RejectedKeepClean; <span class="cm">// never corrupt stitched rows</span>
+<span class="ln">18</span>    }
+<span class="ln">19</span>    sheet.<span class="fn">fold_prefix_invariant</span>(frame, motion.delta_px);
+<span class="ln">20</span>    sheet.<span class="fn">update_preview_area_box</span>(<span class="num">254</span>); <span class="cm">// 1/256 fixed-point downscaler</span>
+<span class="ln">21</span>    <span class="ty">StitchOutcome</span>::Appended { total_px: sheet.height() }
+<span class="ln">22</span>}</pre>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-val">100% Local</div>
+        <div class="metric-lbl">Zero cloud upload · offline OCR</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">1× / 2× HiDPI</div>
+        <div class="metric-lbl">Physical-pixel multi-monitor align</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">14 Tools</div>
+        <div class="metric-lbl">Post-editable vector marks</div>
+      </div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-meta"><span>01 · LAYER-SHELL FREEZE</span><span>zwlr-screencopy-v1</span></div>
+      <div class="section-title"><span class="idx">STEP 1</span> Instant multi-output freeze &amp; IPC window snap</div>
+      <div class="feed-body">
+        Captures every connected monitor at native physical resolution, then queries niri, Hyprland, or sway IPC geometry so hovering highlights windows with pixel accuracy.
+      </div>
+      <div class="pill-row"><span class="pill">niri</span><span class="pill">Hyprland</span><span class="pill">sway</span><span class="pill">wlroots</span></div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-meta"><span>02 · POST-EDITABLE ANNOTATIONS</span><span>GPUI Vector Canvas</span></div>
+      <div class="section-title"><span class="idx">STEP 2</span> Re-select, drag, recolor, or erase whole objects</div>
+      <div class="feed-body">
+        Every arrow, sequence badge, spotlight, magnifier lens, and mosaic patch remains a live editable object until export. Object eraser deletes marks cleanly and auto-renumbers sequences.
+      </div>
+      <div class="pill-row"><span class="pill">Select (V)</span><span class="pill">Arrow (A)</span><span class="pill">Badge (N)</span><span class="pill">Eraser (D)</span></div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-meta"><span>03 · FLOATING PINS</span><span>wlr-layer-shell-v1</span></div>
+      <div class="section-title"><span class="idx">STEP 3</span> Float reference snippets above any workspace</div>
+      <div class="feed-body">
+        Press Ctrl+P to detach your capture into a borderless always-on-top pin. Scroll to zoom smoothly, drag across monitors, and keep docs or designs right beside your editor.
+      </div>
+      <div class="pill-row"><span class="pill">Ctrl+P Pin</span><span class="pill">Scroll Zoom</span><span class="pill">Cross-Monitor</span></div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-meta"><span>04 · LIVE LONG-CAPTURE</span><span>254px Side Preview</span></div>
+      <div class="section-title"><span class="idx">STEP 4</span> Manual scroll stitching that never corrupts a row</div>
+      <div class="feed-body">
+        Scroll any browser, terminal, or chat window naturally while Shotori strips sticky headers and fixed backdrops in real time. Ambiguous frames are safely skipped instead of smeared.
+      </div>
+      <div class="pill-row"><span class="pill">Ctrl+L Scroll</span><span class="pill">Vertical &amp; Horizontal</span><span class="pill">Zero Drift</span></div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-meta"><span>05 · ON-DEVICE OCR &amp; QR</span><span>PP-OCRv6 · ~31 MB</span></div>
+      <div class="section-title"><span class="idx">STEP 5</span> Private text extraction &amp; instant QR decoding</div>
+      <div class="feed-body">
+        Extract Chinese, English, and code blocks offline with rapidocr-core, or decode URLs, Wi-Fi credentials, and OTP URIs in one click without ever sending a byte over the network.
+      </div>
+      <div class="pill-row"><span class="pill">Ctrl+O OCR</span><span class="pill">Ctrl+Q QR</span><span class="pill">0 Bytes Network</span></div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-meta"><span>06 · COMPOSABLE CLI &amp; DIRECT SAVE</span><span>~/.config/shotori/</span></div>
+      <div class="section-title"><span class="idx">STEP 6</span> Scriptable pipes and zero-dialog export templates</div>
+      <div class="feed-body">
+        Run headless captures over stdout, pre-arm tools per compositor keybind, or press Ctrl+S to save directly with strftime timestamps, collision-free suffixes, and simultaneous clipboard copy.
+      </div>
+      <div class="pill-row"><span class="pill">shotori full --stdout</span><span class="pill">auto_save = true</span><span class="pill">16+ Themes</span></div>
+    </div>
+  </div>
+</body>
+</html>

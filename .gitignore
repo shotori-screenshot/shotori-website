@@ -22,3 +22,5 @@ pnpm-debug.log*
 
 # local scratch / screenshots
 .work/
+__pycache__/
+*.pyc

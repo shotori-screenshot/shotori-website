@@ -7,6 +7,11 @@ order: 3
 
 无需为了临时对照一段接口文档、报错信息或配色方案而反复保存临时文件或切分窗口——**贴图 (Pin)**（<kbd>Ctrl+P</kbd>）可将当前选区（连同上面的标注）直接变成置顶无边框浮动小窗，在截图界面关闭后依然常驻桌面。
 
+<video autoplay loop muted playsinline poster="/media/floating-pin-poster.webp">
+  <source src="/media/floating-pin.webm" type="video/webm" />
+  <source src="/media/floating-pin.mp4" type="video/mp4" />
+</video>
+
 ## 创建贴图的三种途径
 
 1. **交互截图工具栏**：框选区域（可先添加标注）后点击**贴图**按钮或按下 <kbd>Ctrl+P</kbd>。

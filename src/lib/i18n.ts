@@ -5,13 +5,13 @@ export const UI_STRINGS = {
     meta: {
       siteTitle: 'Shotori — Wayland-Native Screenshot Instrument',
       siteDescription:
-        'Freeze every screen, snap a selection, annotate with 14 editable tools, float desktop pins, stitch scrolling pages live, and decode QR & on-device OCR — built in Rust with gpui-kit.',
+        'Freeze every screen, snap windows across mixed-HiDPI outputs, edit annotations after placement, float desktop pins, stitch scrolling pages live, and decode QR & on-device OCR — one Rust + gpui-kit binary.',
     },
     nav: {
-      stage: 'Live Stage',
+      stage: 'Live Demo',
       workflows: 'Workflows',
       themes: 'Themes',
-      cli: 'CLI',
+      cli: 'CLI & Binds',
       docs: 'Docs',
       search: 'Search docs…',
       searchShort: 'Search',
@@ -19,17 +19,17 @@ export const UI_STRINGS = {
       langSwitch: '简体中文',
     },
     hero: {
-      eyebrow: 'v0.18.1 · Wayland-Native · Hand-drawn with gpui-kit',
+      eyebrow: 'v0.19.1 · Rust + gpui-kit · MIT License',
       titleLine1: 'Freeze the desktop.',
       titleLine2: 'Route every pixel locally.',
       subtitle:
-        'A GPU-rendered screenshot instrument for niri, Hyprland, sway, and wlroots compositors. Snap windows or mixed-HiDPI regions, edit annotations after placement, float reference pins, stitch scrolling pages live, and extract OCR text or QR payloads offline.',
-      primaryCta: 'Read Documentation',
-      secondaryCta: 'Explore CLI & Keybinds',
-      installLabel: 'Quick install & compositor bind',
+        'One native Wayland binary for niri, Hyprland, sway, and wlroots. Capture mixed-HiDPI regions, edit annotations after you draw them, float reference pins, stitch scrolling pages live, and run offline OCR or QR scans.',
+      primaryCta: 'Install Shotori',
+      secondaryCta: 'Read Documentation',
+      installLabel: 'Install & bind in seconds',
       copied: 'Copied',
       copy: 'Copy',
-      protocols: ['zwlr-screencopy-v1', 'wlr-layer-shell-v1', 'On-Device PP-OCRv6', 'MIT License'],
+      protocols: ['zwlr-screencopy-v1', 'wlr-layer-shell-v1', 'Offline PP-OCRv6 & QR', 'Zero Telemetry'],
     },
     footer: {
       tagline:
@@ -45,7 +45,8 @@ export const UI_STRINGS = {
       menuToggle: 'Documentation Menu',
       previous: 'Previous',
       next: 'Next',
-      editOnGithub: 'Source & Issues on GitHub',
+      editOnGithub: 'Edit this page on GitHub',
+      reportIssue: 'Report an issue',
       configHint: 'Config lives in ~/.config/shotori/',
     },
     notFound: {
@@ -60,13 +61,13 @@ export const UI_STRINGS = {
     meta: {
       siteTitle: 'Shotori — Wayland 原生桌面截图利器',
       siteDescription:
-        '定格全部屏幕，智能吸附窗口与选区，内置 14 种可二次编辑标注工具、桌面置顶贴图、实时预览滚动长截图、二维码解码与本地离线 OCR —— 基于 Rust 与 gpui-kit 手绘打造。',
+        '定格全部屏幕，智能吸附窗口与混合缩放选区，14 种落笔后仍可修改的矢量标注、跨屏置顶贴图、实时预览滚动长截图、离线 OCR 与二维码解码 —— 单一 Rust + gpui-kit 原生二进制。',
     },
     nav: {
-      stage: '交互工作台',
+      stage: '实机演示',
       workflows: '核心能力',
-      themes: '主题引擎',
-      cli: '命令行',
+      themes: '主题画廊',
+      cli: 'CLI 与键位',
       docs: '文档',
       search: '搜索文档…',
       searchShort: '搜索',
@@ -74,17 +75,17 @@ export const UI_STRINGS = {
       langSwitch: 'English',
     },
     hero: {
-      eyebrow: 'v0.18.1 · Wayland 原生 · gpui-kit GPU 手绘界面',
+      eyebrow: 'v0.19.1 · Rust + gpui-kit · MIT 开源',
       titleLine1: '定格桌面一瞬，',
       titleLine2: '让像素在本机自由流转。',
       subtitle:
-        '专为 niri、Hyprland、sway 等 wlroots 系合成器打造的原生截图工具。支持跨屏混合缩放选区、落笔后仍可随时编辑的矢量标注、跨屏置顶贴图、带实时侧边预览的滚动长截图，以及完全离线的 PP-OCR 文字提取与二维码识别。',
-      primaryCta: '阅读完整文档',
-      secondaryCta: '查看 CLI 与键位配置',
-      installLabel: '快速安装与合成器快捷键绑定',
+        '专为 niri、Hyprland、sway 等 Wayland 合成器打造的单一原生二进制。跨屏混合缩放像素级对齐，落笔后随时移动改色，集齐置顶贴图、实时长截图拼接、本地离线 OCR 与二维码解码。',
+      primaryCta: '立即安装',
+      secondaryCta: '阅读完整文档',
+      installLabel: '一条命令安装并绑定快捷键',
       copied: '已复制',
       copy: '复制',
-      protocols: ['zwlr-screencopy-v1', 'wlr-layer-shell-v1', '本地离线 PP-OCRv6', 'MIT 开源协议'],
+      protocols: ['zwlr-screencopy-v1', 'wlr-layer-shell-v1', '本地离线 OCR & QR', '零遥测零上传'],
     },
     footer: {
       tagline:
@@ -100,7 +101,8 @@ export const UI_STRINGS = {
       menuToggle: '文档目录导航',
       previous: '上一篇',
       next: '下一篇',
-      editOnGithub: 'GitHub 源码与 Issue 反馈',
+      editOnGithub: '在 GitHub 上编辑此页',
+      reportIssue: '反馈问题',
       configHint: '配置文件位于 ~/.config/shotori/',
     },
     notFound: {
