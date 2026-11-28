@@ -49,7 +49,7 @@ reduce_motion = false
 
 ## 工具栏布局与 7 格画笔色板 (`[toolbar]`)
 
-全部 **23 个按钮 ID**（`select`, `rectangle`, `ellipse`, `line`, `polyline`, `arrow`, `number`, `pencil`, `highlighter`, `mosaic`, `magnifier`, `spotlight`, `eraser`, `text`, `clear`, `ocr`, `qr`, `pin`, `scroll`, `save`, `copy`, `settings`, `cancel`）与 `"separator"` 分隔线均可自由排列：
+全部 **23 个内置按钮 ID**（`select`, `rectangle`, `ellipse`, `line`, `polyline`, `arrow`, `number`, `pencil`, `highlighter`, `mosaic`, `magnifier`, `spotlight`, `eraser`, `text`, `clear`, `ocr`, `qr`, `pin`, `scroll`, `save`, `copy`, `settings`, `cancel`）、`"separator"` 分隔线，以及用户自定义动作 **`"custom:<id>"`** 均可自由排列：
 
 ```toml
 [toolbar]
@@ -66,6 +66,24 @@ colors = [
   "#FF4545FF", "#FF8A32FF", "#FFD43BFF", "#40C878FF",
   "#409CFFFF", "#222222FF", "#FFFFFFFF",
 ]
+```
+
+## 自定义工具栏动作 (`[[custom_actions]]`)
+
+支持在 `settings.toml` 中内联定义或在 `~/.config/shotori/actions/` 中放置独立扩展文件，并在 `[toolbar] items` 中通过 `"custom:<id>"` 引用。完整协议、环境变量与工作流示例请查阅 [自定义工具栏动作指南](../../guides/custom-actions/)。
+
+```toml
+[[custom_actions]]
+id = "upload-picgo"
+name = "上传图床"
+icon = "cloud-upload"        # 内置预设名或 .svg 路径（相对路径查 ~/.config/shotori/icons/）
+command = 'picgo upload "$SHOTORI_IMAGE_PATH" | tail -n 1'
+input = "file"               # "file" | "stdin" | "ocr_text" | "none"
+source = "annotated"         # "annotated" | "raw"
+output = "copy_text"         # "copy_text" | "copy_image" | "pin" | "notify" | "json" | "ignore"
+close_overlay = true
+timeout_secs = 30            # 1..=300
+shortcut = "ctrl-u"
 ```
 
 ## 标注工具初始默认值 (`[annotation]`)

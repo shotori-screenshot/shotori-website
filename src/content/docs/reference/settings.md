@@ -49,7 +49,7 @@ reduce_motion = false
 
 ## Toolbar Layout & Palette (`[toolbar]`)
 
-All **23 toolbar items** (`select`, `rectangle`, `ellipse`, `line`, `polyline`, `arrow`, `number`, `pencil`, `highlighter`, `mosaic`, `magnifier`, `spotlight`, `eraser`, `text`, `clear`, `ocr`, `qr`, `pin`, `scroll`, `save`, `copy`, `settings`, `cancel`) plus `"separator"` dividers can be ordered freely:
+All **23 built-in toolbar items** (`select`, `rectangle`, `ellipse`, `line`, `polyline`, `arrow`, `number`, `pencil`, `highlighter`, `mosaic`, `magnifier`, `spotlight`, `eraser`, `text`, `clear`, `ocr`, `qr`, `pin`, `scroll`, `save`, `copy`, `settings`, `cancel`), `"separator"` dividers, and user-defined **`"custom:<id>"`** actions can be ordered freely:
 
 ```toml
 [toolbar]
@@ -66,6 +66,24 @@ colors = [
   "#FF4545FF", "#FF8A32FF", "#FFD43BFF", "#40C878FF",
   "#409CFFFF", "#222222FF", "#FFFFFFFF",
 ]
+```
+
+## Custom Toolbar Actions (`[[custom_actions]]`)
+
+Define custom SVG icons and shell workflows inline in `settings.toml` or as drop-in manifests under `~/.config/shotori/actions/`, then place them on the toolbar with `"custom:<id>"`. See the full [Custom Toolbar Actions Guide](../../guides/custom-actions/) for environment variables, I/O modes, and recipes.
+
+```toml
+[[custom_actions]]
+id = "upload-picgo"
+name = "Upload Image"
+icon = "cloud-upload"        # Built-in preset or .svg path (~/.config/shotori/icons/...)
+command = 'picgo upload "$SHOTORI_IMAGE_PATH" | tail -n 1'
+input = "file"               # "file" | "stdin" | "ocr_text" | "none"
+source = "annotated"         # "annotated" | "raw"
+output = "copy_text"         # "copy_text" | "copy_image" | "pin" | "notify" | "json" | "ignore"
+close_overlay = true
+timeout_secs = 30            # 1..=300
+shortcut = "ctrl-u"
 ```
 
 ## Annotation Startup Defaults (`[annotation]`)

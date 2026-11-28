@@ -71,6 +71,10 @@ export const DOCS_NAV: DocNavGroup[] = [
         label: { en: 'QR Code Scanner', 'zh-cn': '二维码识别' },
         badge: { en: 'v0.18.1', 'zh-cn': 'v0.18.1' },
       },
+      {
+        slug: 'guides/custom-actions',
+        label: { en: 'Custom Toolbar Actions', 'zh-cn': '自定义工具栏动作' },
+      },
     ],
   },
   {
