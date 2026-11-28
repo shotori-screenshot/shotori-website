@@ -1,13 +1,14 @@
 ---
 title: Themes & Palettes
-description: Configure Shotori's 19 built-in dark and light color palettes or craft custom overrides in ~/.config/shotori/theme.toml.
+description: Choose a built-in theme, follow the system appearance or adjust individual colors.
+screenshot:
+  name: appearance
+  alt: The Appearance page
 section: reference
 order: 4
 ---
 
-Shotori's appearance lives in `~/.config/shotori/theme.toml` (managed interactively on the **Appearance** page of `shotori settings`, or overridden per command via `shotori --theme <NAME|FILE>`).
-
-![Shotori Settings — Appearance & Built-in Themes](/media/settings/appearance.webp)
+Run `shotori settings appearance` or edit `~/.config/shotori/theme.toml`. To try a palette for a single capture, run `shotori --theme shotori-light`.
 
 ## Built-In Base Palettes
 
@@ -22,7 +23,7 @@ Set `base` in `theme.toml` or pass `--theme <NAME>`:
 | **Gruvbox** | `gruvbox-dark` | `gruvbox-light` |
 | **Community Classics** | `nord`, `dracula` | `solarized-light`, `github-light` |
 
-> Each theme is a **fixed appearance** by design: choosing a light palette such as `catppuccin-latte` gives light chrome even on a dark desktop, and a screenshot never shifts look unexpectedly mid-day.
+To switch with your desktop, set `follow_system = true` and choose `light` and `dark` in `theme.toml`. With this enabled, Shotori ignores `base`.
 
 ## `theme.toml` Token Overrides
 

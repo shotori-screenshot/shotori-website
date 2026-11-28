@@ -1,17 +1,18 @@
 ---
 title: On-Device OCR
-description: Extract English, Chinese, and multilingual text completely offline using bundled PP-OCRv6/v5 models or headless CLI pipelines.
+description: Copy text from screenshots, scanned pages or video frames. Recognition runs locally once the required files are installed.
+screenshot:
+  name: ocr
+  alt: A photograph’s title selected for recognition
 section: guides
 order: 5
 ---
-
-Shotori includes built-in optical character recognition powered by `rapidocr-core`. **Inference runs 100% locally on your CPU** — no cloud APIs, no accounts, no telemetry, and zero network traffic after the initial model download.
 
 ## Interactive OCR (<kbd>Ctrl+O</kbd>)
 
 1. Run `shotori` and drag a selection around any text — an image, video frame, PDF scan, error dialog, or remote desktop window.
 2. Click the **OCR** button on the toolbar or press <kbd>Ctrl+O</kbd>.
-3. **First run only**: If the selected model is not yet cached in `~/.local/share/shotori/ocr-models` (`$XDG_DATA_HOME/shotori/ocr-models`), Shotori prompts to download it (~31 MB for the default `ppocrv6-small`), displaying a live progress bar and verifying SHA-256 digests before use.
+3. If files are missing, confirm the download of ONNX Runtime and the selected model. Shotori verifies the files and caches them in `$XDG_DATA_HOME/shotori/ocr-models` (usually `~/.local/share/shotori/ocr-models`).
 4. Recognized text is copied straight to your Wayland clipboard, with an optional desktop notification preview.
 
 ## Bundled Model Presets

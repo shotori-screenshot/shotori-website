@@ -1,0 +1,65 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { DOCS_NAV, docHref, type Locale } from '../../lib/docs-nav';
+import { t } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+  headings?: MarkdownHeading[];
+}
+
+const { locale, slug, headings } = Astro.props;
+const { onThisPage, menuToggle } = t(locale).docs;
+---
+
+{headings ? (
+  <nav aria-label={onThisPage} class="chapter-outline">
+    <p>{onThisPage}</p>
+    <ul>
+      {headings.map(({ slug, depth, text }) => (
+        <li>
+          <a class:list={{ nested: depth === 3 }} href={'#' + slug} data-section={slug}>{text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+) : (
+  <nav aria-label={menuToggle} class="chapters">
+    {DOCS_NAV.map(group => (
+      <div>
+        <p>{group.title[locale]}</p>
+        <ul>
+          {group.items.map(item => (
+            <li>
+              <a href={docHref(locale, item.slug)} aria-current={slug === item.slug ? 'page' : undefined}>
+                {item.label[locale]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+)}
+
+<style>
+  nav { color: var(--muted); font-size: .89rem; line-height: 1.5; }
+  p { font-size: .84rem; font-weight: 620; color: var(--ink); margin-bottom: 9px; }
+  .chapters div + div { margin-top: 25px; }
+  .chapters p { padding-left: 12px; }
+  a { display: block; padding: 6px 12px; overflow-wrap: anywhere; }
+  a:hover { color: var(--ink); }
+  .chapters a { border-radius: 5px; }
+  .chapters a:hover { background: var(--hover); }
+  .chapters a[aria-current] { background: var(--tint); font-weight: 560; color: var(--pine); }
+  .chapter-outline { font-size: .84rem; }
+  .chapter-outline a { border-left: 1px solid var(--line); padding: 5px 0 5px 15px; }
+  .chapter-outline .nested { padding-left: 28px; }
+  .chapter-outline a[aria-current] { border-color: var(--pine); color: var(--pine); font-weight: 560; }
+  @media (max-width: 1059px) {
+    .chapter-outline p { display: none; }
+    nav, .chapter-outline { font-size: .95rem; }
+    a, .chapter-outline a { padding-block: 10px; }
+  }
+</style>

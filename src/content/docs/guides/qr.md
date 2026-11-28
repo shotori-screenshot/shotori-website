@@ -1,12 +1,14 @@
 ---
 title: QR Code Scanner
-description: Decode QR codes directly from an interactive selection, local image file, stdin pipe, or headless screen capture (new in v0.18.1).
+description: Read QR codes on your screen, in an image file or from a pipe.
+screenshot:
+  name: qr
+  alt: A selection around the Shotori website QR code
 section: guides
 order: 6
-badge: v0.18.1
 ---
 
-Added in **v0.18.1**, Shotori decodes QR codes natively on-device using `rqrr` — zero external tools, zero network calls, and zero mobile-phone camera juggling when a QR code appears on your monitor.
+Shotori decodes the QR code locally. The decoded text or URL goes to your clipboard.
 
 ## Scanning from the Overlay (<kbd>Ctrl+Q</kbd>)
 

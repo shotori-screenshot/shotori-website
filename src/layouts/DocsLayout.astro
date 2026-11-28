@@ -1,10 +1,12 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import SiteFooter from '../components/shell/SiteFooter.astro';
-import SiteHeader from '../components/shell/SiteHeader.astro';
-import { DOCS_NAV, FLAT_DOCS_NAV, docHref, type Locale } from '../lib/docs-nav';
+import NativeShot from '../components/NativeShot.astro';
+import DocIndex from '../components/shell/DocIndex.astro';
+import { FLAT_DOCS_NAV, docHref, type Locale } from '../lib/docs-nav';
 import { t } from '../lib/i18n';
+import { repository } from '../lib/site';
 import BaseLayout from './BaseLayout.astro';
+import '../styles/prose.css';
 
 interface Props {
   locale: Locale;
@@ -12,256 +14,141 @@ interface Props {
   title: string;
   description: string;
   headings: MarkdownHeading[];
+  screenshot?: { name: string; alt: string };
 }
 
-const { locale, slug, title, description, headings } = Astro.props;
-const ui = t(locale);
-const base = import.meta.env.BASE_URL;
-
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
-
-const currentIndex = FLAT_DOCS_NAV.findIndex((item) => item.slug === slug);
-const prevItem = currentIndex > 0 ? FLAT_DOCS_NAV[currentIndex - 1] : null;
-const nextItem =
-  currentIndex >= 0 && currentIndex < FLAT_DOCS_NAV.length - 1
-    ? FLAT_DOCS_NAV[currentIndex + 1]
-    : null;
-
-const activeGroup = DOCS_NAV.find((g) => g.items.some((i) => i.slug === slug));
+const { locale, slug, title, description, headings, screenshot } = Astro.props;
+const ui = t(locale).docs;
+const outline = headings.filter(h => h.depth === 2 || h.depth === 3);
+const index = FLAT_DOCS_NAV.findIndex(item => item.slug === slug);
+const prev = FLAT_DOCS_NAV[index - 1];
+const next = index >= 0 && FLAT_DOCS_NAV[index + 1];
+const source = (locale === 'zh-cn' ? 'zh-cn/' : '') + slug;
 ---
 
-<BaseLayout locale={locale} title={title} description={description}>
-  <SiteHeader locale={locale} isDocs={true} />
-
-  <div class="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8">
-    <!-- Mobile Docs Drawer Toggle -->
-    <div class="lg:hidden border-b border-white/8 py-3">
-      <details class="group">
-        <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg border border-white/10 bg-[#131520] px-3.5 py-2 text-xs font-medium text-[#e4e7f2]">
-          <span class="inline-flex items-center gap-2">
-            <svg class="h-4 w-4 text-[#ff6a00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-            {ui.docs.menuToggle}
-          </span>
-          <span class="font-mono text-[11px] text-[#8d92a8] group-open:rotate-180 transition-transform">▾</span>
+<BaseLayout isDocs locale={locale} title={title} description={description}>
+  <div class="mobile-index">
+    <details name="docs">
+      <summary>
+        <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" aria-hidden="true">
+          <path d="M2 5h16M2 10h16M2 15h10" stroke-width="1.5" />
+        </svg>
+        {ui.menuToggle}
+      </summary>
+      <DocIndex {locale} {slug} />
+    </details>
+    {outline.length > 0 && (
+      <details name="docs">
+        <summary>{ui.onThisPage}
+          <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" aria-hidden="true">
+            <path d="m5 8 5 5 5-5" stroke-width="1.5" />
+          </svg>
         </summary>
-        <nav class="mt-2 rounded-xl border border-white/10 bg-[#11131c] p-4 space-y-5">
-          {DOCS_NAV.map((group) => (
-            <div>
-              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#777d94] mb-2">
-                {group.title[locale]}
-              </div>
-              <ul class="space-y-1">
-                {group.items.map((item) => {
-                  const active = item.slug === slug;
-                  return (
-                    <li>
-                      <a
-                        href={docHref(locale, item.slug, base)}
-                        class={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition ${
-                          active
-                            ? 'bg-[#3a2823] text-[#ff8533] font-medium border border-[#ff6a00]/40'
-                            : 'text-[#b5bacd] hover:bg-white/5 hover:text-white'
-                        }`}
-                      >
-                        <span>{item.label[locale]}</span>
-                        {item.badge && (
-                          <span class="rounded bg-[#ff6a00]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ff8533]">
-                            {item.badge[locale]}
-                          </span>
-                        )}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
+        <DocIndex {locale} {slug} headings={outline} />
       </details>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 py-8 lg:py-11">
-      <!-- Left Sticky Navigation Rail -->
-      <aside class="hidden lg:block lg:col-span-3">
-        <nav class="sticky top-22 max-h-[calc(100vh-6.5rem)] overflow-y-auto pr-3 space-y-7">
-          {DOCS_NAV.map((group) => (
-            <div>
-              <div class="px-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#767c94] mb-2">
-                {group.title[locale]}
-              </div>
-              <ul class="space-y-0.5 border-l border-white/8 ml-2.5 pl-2">
-                {group.items.map((item) => {
-                  const active = item.slug === slug;
-                  return (
-                    <li>
-                      <a
-                        href={docHref(locale, item.slug, base)}
-                        class={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13.5px] transition ${
-                          active
-                            ? 'bg-[#3a2823]/85 text-[#ff8533] font-medium border border-[#ff6a00]/40'
-                            : 'text-[#a8adbf] hover:bg-white/5 hover:text-white border border-transparent'
-                        }`}
-                      >
-                        <span class="truncate">{item.label[locale]}</span>
-                        {item.badge && (
-                          <span class="shrink-0 rounded bg-[#ff6a00]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ff8533]">
-                            {item.badge[locale]}
-                          </span>
-                        )}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-
-          <div class="mx-2.5 rounded-xl border border-white/8 bg-[#11131b] p-3 text-xs text-[#8d92a8]">
-            <div class="font-mono text-[11px] text-[#ff8533] mb-1">shotori settings</div>
-            <p class="leading-relaxed">{ui.docs.configHint}</p>
-          </div>
-        </nav>
-      </aside>
-
-      <!-- Main Documentation Article -->
-      <main class="lg:col-span-9 xl:col-span-7 min-w-0">
-        <article class="max-w-3xl">
-          {activeGroup && (
-            <div class="font-mono text-xs font-medium text-[#ff8533] mb-2">
-              {activeGroup.title[locale]}
-            </div>
-          )}
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-            {title}
-          </h1>
-          <p class="mt-3 text-base sm:text-lg leading-relaxed text-[#9ca1b4] border-b border-white/8 pb-6">
-            {description}
-          </p>
-
-          <div class="docs-prose mt-7">
-            <slot />
-          </div>
-
-          <div class="mt-10 flex flex-wrap items-center gap-4 border-t border-white/6 pt-5 text-xs text-[#888ea6]">
-            <a
-              href={`https://github.com/shotori-screenshot/shotori-website/edit/main/src/content/docs/${locale === 'zh-cn' ? `zh-cn/${slug}` : slug}.md`}
-              target="_blank"
-              rel="noreferrer"
-              class="inline-flex items-center gap-1.5 hover:text-[#ff8533] transition"
-            >
-              <span>✎</span>
-              <span>{ui.docs.editOnGithub}</span>
-            </a>
-            <span class="text-white/15">·</span>
-            <a
-              href="https://github.com/shotori-screenshot/shotori/issues"
-              target="_blank"
-              rel="noreferrer"
-              class="hover:text-[#ff8533] transition"
-            >
-              {ui.docs.reportIssue}
-            </a>
-          </div>
-        </article>
-
-        <!-- Prev / Next Navigation Cards -->
-        <div class="mt-14 max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-white/8 pt-8">
-          {prevItem ? (
-            <a
-              href={docHref(locale, prevItem.slug, base)}
-              class="group rounded-xl border border-white/10 bg-[#11131b] p-4 hover:border-[#ff6a00]/50 transition"
-            >
-              <div class="font-mono text-[11px] text-[#7c8298]">{ui.docs.previous}</div>
-              <div class="mt-1 text-sm font-medium text-[#eef0f8] group-hover:text-[#ff8533] transition">
-                ← {prevItem.label[locale]}
-              </div>
-            </a>
-          ) : (
-            <div />
-          )}
-
-          {nextItem && (
-            <a
-              href={docHref(locale, nextItem.slug, base)}
-              class="group rounded-xl border border-white/10 bg-[#11131b] p-4 text-right hover:border-[#ff6a00]/50 transition"
-            >
-              <div class="font-mono text-[11px] text-[#7c8298]">{ui.docs.next}</div>
-              <div class="mt-1 text-sm font-medium text-[#eef0f8] group-hover:text-[#ff8533] transition">
-                {nextItem.label[locale]} →
-              </div>
-            </a>
-          )}
+    )}
+  </div>
+  <div class="book">
+    <aside><DocIndex {locale} {slug} /></aside>
+    <main id="main">
+      <article>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+        <div class="docs-prose">
+          {screenshot && <NativeShot {...screenshot} {locale} />}
+          <slot />
         </div>
-      </main>
-
-      <!-- Right Sticky Table of Contents -->
-      <aside class="hidden xl:block xl:col-span-2">
-        {tocHeadings.length > 0 && (
-          <div class="sticky top-22 max-h-[calc(100vh-6.5rem)] overflow-y-auto pl-2">
-            <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#767c94] mb-3">
-              {ui.docs.onThisPage}
-            </div>
-              <ul class="space-y-2 border-l border-white/8 text-xs">
-                {tocHeadings.map((h) => (
-                  <li class={h.depth === 3 ? 'pl-5' : 'pl-3'}>
-                    <a
-                      href={`#${h.slug}`}
-                      data-toc-slug={h.slug}
-                      class="toc-link block text-[#9196ab] hover:text-[#ff8533] leading-snug transition"
-                    >
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
-      </div>
-    </div>
-
-    <SiteFooter locale={locale} />
-
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', () => {
-        const links = Array.from(document.querySelectorAll('a[data-toc-slug]'));
-        if (!links.length) return;
-        const map = new Map();
-        const headings = [];
-        links.forEach((a) => {
-          const slug = a.getAttribute('data-toc-slug');
-          const el = slug ? document.getElementById(slug) : null;
-          if (el) {
-            map.set(slug, a);
-            headings.push(el);
-          }
-        });
-        if (!headings.length) return;
-
-        const setActive = (slug) => {
-          links.forEach((a) => a.removeAttribute('data-active'));
-          const hit = map.get(slug);
-          if (hit) hit.setAttribute('data-active', 'true');
-        };
-
-        setActive(headings[0].id);
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries
-              .filter((e) => e.isIntersecting)
-              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-            if (visible.length > 0) {
-              setActive(visible[0].target.id);
-            }
-          },
-          { rootMargin: '-88px 0px -65% 0px', threshold: 0 }
-        );
-        headings.forEach((h) => observer.observe(h));
-      });
-    </script>
+        <div class="feedback">
+          <a href={`${repository}-website/edit/main/src/content/docs/${source}.md`}>{ui.editOnGithub}</a>
+          <a href={repository + '/issues'}>{ui.reportIssue}</a>
+        </div>
+      </article>
+      <nav class="pagination" aria-label={locale === 'en' ? 'Adjacent pages' : '相邻文档'}>
+        {prev && <a href={docHref(locale, prev.slug)}>
+          <small>{ui.previous}</small>{prev.label[locale]}
+        </a>}
+        {next && <a class="next" href={docHref(locale, next.slug)}>
+          <small>{ui.next}</small>{next.label[locale]}
+        </a>}
+      </nav>
+    </main>
+    {outline.length > 0 && <aside><DocIndex {locale} {slug} headings={outline} /></aside>}
+  </div>
 </BaseLayout>
+
+<script>
+  import '../lib/docs-reader';
+</script>
+
+<style>
+  .book {
+    --inset: clamp(40px, 4.2vw, 64px);
+    display: grid;
+    grid-template-columns: minmax(190px, 17%) minmax(0, 740px) minmax(165px, 16%);
+    gap: clamp(32px, 4vw, 58px);
+    justify-content: space-between;
+    align-items: start;
+    margin: var(--inset) var(--gutter) 5rem;
+  }
+  aside {
+    position: sticky;
+    top: calc(var(--header) + 28px);
+    max-height: calc(100dvh - var(--header) - var(--inset) - 16px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--stroke) transparent;
+    padding: 4px;
+  }
+  main { min-width: 0; scroll-margin-top: calc(var(--header) + 16px); }
+  h1 { font-size: clamp(2.25rem, 3.8vw, 3.6rem); }
+  h1:lang(zh) { font-size: clamp(1.95rem, 3vw, 2.85rem); }
+  .lead {
+    margin: 18px 0 30px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .feedback, .pagination { display: flex; gap: 24px; }
+  .feedback { margin: 3.5rem 0 1rem; color: var(--muted); font-size: .84rem; }
+  .pagination { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--pine); }
+  .pagination small { display: block; color: var(--muted); font-size: .8rem; margin-bottom: 6px; }
+  .next { text-align: right; margin-left: auto; }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .mobile-index { display: none; }
+  @media (max-width: 1059px) {
+    aside { display: none; }
+    .book, .mobile-index { width: min(90%, 740px); margin-inline: auto; }
+    .book { display: block; margin-block: 36px 64px; }
+    .lead { margin: 13px 0 22px; padding-bottom: 22px; font-size: 1rem; }
+    .mobile-index {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      font-size: .86rem;
+    }
+    summary { display: flex; gap: 8px; align-items: center; min-height: 48px; }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary { color: var(--pine); }
+    details:last-child[open] svg { transform: rotate(180deg); }
+    details :global(nav) {
+      position: absolute;
+      inset: 100% 0 auto;
+      max-height: min(70dvh, 620px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--paper);
+      border-block: 1px solid var(--line);
+      padding: 1rem;
+      box-shadow: 0 15px 30px #1938321a;
+    }
+    .pagination { font-size: .94rem; }
+  }
+</style>

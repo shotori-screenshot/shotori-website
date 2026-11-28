@@ -3,285 +3,87 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  --color-obsidian: #090a0f;
-  --color-panel: #11131a;
-  --color-elevated: #171923;
-  --color-toolbar: #202028;
-  --color-toolbar-border: #3e3e4c;
-  --color-toolbar-hover: #2c2c3a;
-  --color-toolbar-selected: #3a2823;
-  --color-ember: #ff6a00;
-  --color-ember-bright: #fb7319;
-  --color-ink: #f3f4f8;
-  --color-ink-muted: #9ca1b4;
-  --color-ink-dim: #666b7f;
+  --font-sans: 'Inter Variable', system-ui, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-serif: 'Iowan Old Style', Georgia, 'Times New Roman', 'Noto Serif CJK SC', 'Songti SC', 'Source Han Serif SC', SimSun, serif;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #090a0f;
-  --bg-surface: #11131a;
-  --bg-elevated: #171923;
-  --border-hairline: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --accent: #ff6a00;
-  --accent-glow: rgba(255, 106, 0, 0.16);
-}
-
-html {
-  background-color: var(--bg-canvas);
-  color: #f3f4f8;
+  color-scheme: light;
+  --paper: #fafaf7;
+  --ink: #1d302f;
+  --text: #344443;
+  --muted: #596966;
+  --line: #dce2dc;
+  --tint: #e6efeb;
+  --pine: #22635b;
+  --subtle: #f0f3ef;
+  --hover: #edf2ee;
+  --raised: #fff;
+  --stroke: #cfd7d3;
+  --under: #93afa8;
+  --gutter: max(5vw, (100% - 1280px) / 2);
+  --header: 74px;
   font-family: var(--font-sans);
-  scroll-behavior: smooth;
+  background: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  min-height: 100vh;
-  background-color: var(--bg-canvas);
-  overflow-x: hidden;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101820;
+  --ink: #eff3f4;
+  --text: #d4dee4;
+  --muted: #afc1cd;
+  --line: #2e3e4c;
+  --tint: #213441;
+  --pine: #a4d4e6;
+  --subtle: #182530;
+  --hover: #1b2c39;
+  --raised: #1b2a37;
+  --stroke: #394d5e;
+  --under: #7192a3;
 }
 
-::selection {
-  background: rgba(255, 106, 0, 0.28);
-  color: #ffffff;
-}
+body { display: flex; flex-direction: column; min-height: 100vh; }
+::selection { background: #c9dfd6; color: #132d2b; }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+button, summary { cursor: pointer; }
 
-/* Subtle precision optical grid */
-.bg-optical-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 48px 48px;
+h1, h2 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
+:lang(zh) :is(h1, h2) { letter-spacing: .02em; line-height: 1.35; }
 
-.bg-dot-matrix {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* Custom thin scrollbars */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-/* Mechanical keycap chip */
-kbd,
-.kbd-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  padding: 0.125rem 0.42rem;
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
-  font-weight: 500;
-  line-height: 1.35;
-  color: #e4e6ef;
-  background: linear-gradient(180deg, #212432 0%, #171924 100%);
-  border: 1px solid #35394d;
-  border-bottom-color: #252838;
-  border-radius: 0.35rem;
-  box-shadow: 0 1.5px 0 #0a0b10, inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  white-space: nowrap;
-}
-
-/* Documentation Prose Typography */
-.docs-prose {
-  color: #cfd3e2;
-  font-size: 0.975rem;
-  line-height: 1.75;
-}
-
-.docs-prose > * + * {
-  margin-top: 1.15rem;
-}
-
-.docs-prose h2 {
-  margin-top: 2.6rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f6f7fb;
-  font-size: 1.4rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.3;
-  scroll-margin-top: 5.5rem;
-}
-
-.docs-prose h3 {
-  margin-top: 1.9rem;
-  margin-bottom: 0.55rem;
-  color: #eef0f7;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.4;
-  scroll-margin-top: 5.5rem;
-}
-
-.docs-prose h4 {
-  margin-top: 1.4rem;
-  margin-bottom: 0.4rem;
-  color: #e4e7f1;
-  font-size: 0.98rem;
-  font-weight: 600;
-  scroll-margin-top: 5.5rem;
-}
-
-.docs-prose p {
-  color: #c6cbdc;
-}
-
-.docs-prose strong {
-  color: #f4f5fa;
-  font-weight: 600;
-}
-
-.docs-prose a {
-  color: #ff8533;
+.text-link, .docs-prose a {
+  color: var(--pine);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 106, 0, 0.35);
-  text-underline-offset: 3px;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  text-decoration-color: var(--under);
+  text-underline-offset: .24em;
+}
+.text-link:hover, .docs-prose a:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+kbd {
+  display: inline-block;
+  padding: .12em .44em;
+  min-width: 1.65em;
+  vertical-align: .08em;
+  text-align: center;
+  white-space: nowrap;
+  font: 500 .82em/1.45 var(--font-mono);
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--stroke);
+  border-bottom-width: 2px;
+  border-radius: 5px;
 }
 
-.docs-prose a:hover {
-  color: #ffa366;
-  text-decoration-color: #ff8533;
-}
-
-.docs-prose ul {
-  list-style-type: disc;
-  padding-left: 1.4rem;
-}
-
-.docs-prose ol {
-  list-style-type: decimal;
-  padding-left: 1.4rem;
-}
-
-.docs-prose li {
-  margin-top: 0.4rem;
-  color: #c6cbdc;
-}
-
-.docs-prose li::marker {
-  color: #ff6a00;
-}
-
-.docs-prose :not(pre) > code {
-  font-family: var(--font-mono);
-  font-size: 0.84em;
-  padding: 0.16rem 0.4rem;
-  border-radius: 0.35rem;
-  background: rgba(255, 255, 255, 0.065);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  color: #f1f3f9;
-}
-
-.docs-prose pre.astro-code {
-  position: relative;
-  margin-top: 1.1rem;
-  margin-bottom: 1.25rem;
-  padding: 1rem 1.15rem;
-  border-radius: 0.65rem;
-  background-color: #0d0f16 !important;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.835rem;
-  line-height: 1.65;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-.docs-prose blockquote {
-  margin: 1.35rem 0;
-  padding: 0.85rem 1.1rem;
-  border-left: 3px solid #ff6a00;
-  background: linear-gradient(90deg, rgba(255, 106, 0, 0.08) 0%, rgba(255, 106, 0, 0.02) 100%);
-  border-radius: 0 0.5rem 0.5rem 0;
-  color: #dce0ee;
-}
-
-.docs-prose blockquote p {
-  margin: 0;
-  color: inherit;
-}
-
-.docs-prose hr {
-  margin: 2.25rem 0;
-  border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.docs-prose table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  margin: 1.35rem 0;
-  font-size: 0.875rem;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 0.65rem;
-  overflow: hidden;
-}
-
-.docs-prose thead th {
-  background: #141722;
-  color: #eef0f8;
-  font-weight: 600;
-  text-align: left;
-  padding: 0.68rem 0.9rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.docs-prose tbody td {
-  padding: 0.65rem 0.9rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  color: #c5cadb;
-  vertical-align: top;
-}
-
-.docs-prose tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.docs-prose tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.022);
-}
-
-.docs-prose img,
-.docs-prose video {
-  margin: 1.5rem 0;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
-  background: #0b0d14;
-  width: 100%;
-  height: auto;
-}
-
-.toc-link[data-active='true'] {
-  color: #ff8533;
-  font-weight: 500;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+@media (max-width: 1059px) {
+  :root { --header: 64px; }
 }

@@ -1,13 +1,14 @@
 ---
 title: 主题与调色板
-description: 切换 Shotori 内置的 19 套深浅色主题，或在 ~/.config/shotori/theme.toml 中按令牌精细定制界面外观。
+description: 选择内置主题，跟随系统切换深浅色，或单独调整界面颜色。
+screenshot:
+  name: appearance
+  alt: 外观与语言设置
 section: reference
 order: 4
 ---
 
-Shotori 的界面配色存放在 `~/.config/shotori/theme.toml` 中，可通过 `shotori settings appearance` 图形化实时预览修改，也可在命令行传 `shotori --theme <NAME|FILE>` 临时指定。
-
-![Shotori 设置中心 — 外观与内置主题](/media/settings/appearance.webp)
+运行 `shotori settings appearance`，也可以编辑 `~/.config/shotori/theme.toml`。如果只想临时试用一次浅色主题，执行 `shotori --theme shotori-light`。
 
 ## 内置基础主题一览 (`base`)
 
@@ -20,7 +21,7 @@ Shotori 的界面配色存放在 `~/.config/shotori/theme.toml` 中，可通过 
 | **Gruvbox** | `gruvbox-dark` | `gruvbox-light` |
 | **经典社区配色** | `nord`、`dracula` | `solarized-light`、`github-light` |
 
-> 每套主题都拥有**固定且确定的明暗外观**：即使系统处于深色模式，选择 `catppuccin-latte` 也会在明亮壁纸上呈现清爽的浅色工具栏与设置外壳，不会随桌面日夜切换突兀变色。
+要跟随系统切换外观，在 `theme.toml` 中设置 `follow_system = true`，并用 `light` 和 `dark` 指定两套主题。开启后，`base` 不再生效。
 
 ## `theme.toml` 单字段覆写
 

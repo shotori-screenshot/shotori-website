@@ -1,61 +1,63 @@
 ---
 title: Installation & Compositors
-description: Install Shotori from AUR, crates.io, or GitHub Releases, set up desktop integration, and bind shortcuts on Wayland compositors.
+description: Install Shotori on Linux, take your first screenshot and bind a shortcut in niri, Hyprland or sway.
 section: getting-started
 order: 1
 ---
 
-Shotori is a native Rust binary built on Wayland protocols (`zwlr-screencopy-v1` and `wlr-layer-shell-v1`) with a GPU-rendered UI powered by `gpui-kit`.
+## Choose an installation method
 
-## System Requirements
+Shotori needs a Wayland compositor with **wlr-screencopy** and **layer-shell** support. Check your desktop before installing. X11 and GNOME Mutter are unsupported.
 
-- **Wayland compositor** implementing `zwlr-screencopy-v1` — tested daily on **niri** and **Hyprland**, and compatible with **sway**, **river**, **labwc**, **Wayfire**, **KWin**, and **COSMIC**. *(GNOME Mutter and X11 are not supported.)*
-- **`xdg-desktop-portal`** for the native "Save As" file dialog (pre-installed on almost all modern Linux desktops; optional when [Direct Save](../../reference/settings/) is enabled).
-- **Notification daemon** *(optional)* — `mako`, `dunst`, `swaync`, or any `org.freedesktop.Notifications` service.
+### Arch Linux
 
-## Install Shotori
-
-### Arch Linux (AUR)
-
-The AUR package installs the prebuilt stripped binary along with desktop launcher entries and icons automatically:
+For the latest changes from the main branch, install the development package with your AUR helper:
 
 ```bash
-paru -S shotori
-# or with yay:
-yay -S shotori
+paru -S shotori-git
 ```
 
-### crates.io (Cargo)
-
-Build from source with a recent stable Rust toolchain (Edition 2024). Release builds strip symbol tables automatically:
-
-```bash
-cargo install shotori
-```
+For a tagged release, choose `shotori-bin` for a prebuilt binary or `shotori` to build locally. The packages include the desktop entry and application icon.
 
 ### GitHub Releases
 
-Download the latest prebuilt archive from [GitHub Releases](https://github.com/shotori-screenshot/shotori/releases) and place `shotori` on your `PATH` (for example `~/.local/bin/shotori`).
+Download the archive for your architecture from [GitHub Releases](https://github.com/shotori-screenshot/shotori/releases). Extract it and place the executable on your `PATH`, for example at `~/.local/bin/shotori`.
 
-### Desktop Launcher & Icons (Manual Builds)
+### Build from source
 
-Tray and notification icons are embedded directly in the `shotori` binary and work with zero setup. If you installed via `cargo install` or a release tarball and want an application launcher entry (`shotori.desktop`), run from the repository or extracted archive:
+The screenshots in this guide show the Native Shell (NSH) editor. To try it from source, install stable Rust, GTK 4.14 or later, gtk4-layer-shell 1.x and the [build dependencies](https://github.com/shotori-screenshot/shotori/blob/main/CONTRIBUTING.md#getting-set-up). Then run:
+
+```bash
+git clone https://github.com/shotori-screenshot/shotori
+cd shotori
+cargo install --locked --path crates/shotori
+```
+
+To add a launcher and icon for your user, run the following from the checkout:
 
 ```bash
 sh scripts/install-desktop.sh
 ```
 
-This installs into `~/.local/share` without requiring `root`. System packagers can pass a prefix and `DESTDIR`:
+The default destination is `~/.local/share`. Package maintainers can use `DESTDIR="$pkgdir" sh scripts/install-desktop.sh /usr`.
+
+## Test your first capture
 
 ```bash
-DESTDIR="$pkgdir" sh scripts/install-desktop.sh /usr
+shotori
 ```
+
+Drag to select a region and press <kbd>Enter</kbd>. Paste the screenshot into another application to verify the clipboard works.
+
+The **Save As** dialog uses `xdg-desktop-portal`. For a fixed destination, enable [direct save](../../reference/settings/). To see notifications, use a notification service such as mako, dunst or swaync.
 
 ## Bind a Compositor Shortcut
 
 Screenshot tools feel best bound to a single chord. Add one of the snippets below to your compositor config:
 
-### niri (`~/.config/niri/config.kdl`)
+### niri
+
+`~/.config/niri/config.kdl`
 
 ```kdl
 binds {
@@ -65,7 +67,9 @@ binds {
 }
 ```
 
-### Hyprland (`~/.config/hypr/hyprland.conf`)
+### Hyprland
+
+`~/.config/hypr/hyprland.conf`
 
 ```ini
 bind = SUPER SHIFT, S, exec, shotori
@@ -73,7 +77,9 @@ bind = , Print, exec, shotori full --screen --clipboard
 bind = SUPER, Print, exec, shotori gui --window
 ```
 
-### sway (`~/.config/sway/config`)
+### sway
+
+`~/.config/sway/config`
 
 ```ini
 bindsym $mod+Shift+s exec shotori

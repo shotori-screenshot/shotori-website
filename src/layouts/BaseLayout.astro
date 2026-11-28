@@ -1,15 +1,19 @@
 ---
 import '../styles/global.css';
+import SiteHeader from '../components/shell/SiteHeader.astro';
+import SiteFooter from '../components/shell/SiteFooter.astro';
+import Theme from '../components/shell/Theme.astro';
 import { switchLocaleHref, withBase, type Locale } from '../lib/docs-nav';
 import { t } from '../lib/i18n';
 
 interface Props {
+  isDocs?: boolean;
   title?: string;
   description?: string;
   locale: Locale;
 }
 
-const { locale, title, description } = Astro.props;
+const { locale, title, description, isDocs = false } = Astro.props;
 const ui = t(locale);
 const pageTitle = title ? `${title} · Shotori` : ui.meta.siteTitle;
 const pageDesc = description ?? ui.meta.siteDescription;
@@ -25,6 +29,7 @@ const zhHref = new URL(switchLocaleHref(Astro.url.pathname, 'zh-cn', base), Astr
 <html lang={locale === 'zh-cn' ? 'zh-CN' : 'en'}>
   <head>
     <meta charset="utf-8" />
+    <Theme />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
@@ -44,36 +49,15 @@ const zhHref = new URL(switchLocaleHref(Astro.url.pathname, 'zh-cn', base), Astr
     <meta name="twitter:description" content={pageDesc} />
     <meta name="twitter:image" content={ogImage} />
   </head>
-  <body class="bg-obsidian text-ink antialiased flex min-h-screen flex-col">
+  <body>
+    <a href="#main" class="skip">{locale === 'en' ? 'Skip to content' : '跳到正文'}</a>
+    <SiteHeader locale={locale} isDocs={isDocs} />
     <slot />
-
-    <script is:inline>
-      // Enhance Markdown code blocks with one-click copy buttons
-      document.addEventListener('DOMContentLoaded', () => {
-        const blocks = document.querySelectorAll('.docs-prose pre.astro-code');
-        const isZh = document.documentElement.lang.toLowerCase().startsWith('zh');
-        blocks.forEach((pre) => {
-          if (pre.querySelector('.code-copy-btn')) return;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className =
-            'code-copy-btn absolute right-2.5 top-2.5 rounded-md border border-white/12 bg-[#191c28]/90 px-2 py-1 font-mono text-[11px] text-[#a6acc0] hover:border-[#ff6a00]/50 hover:text-white transition cursor-pointer';
-          btn.textContent = isZh ? '复制' : 'Copy';
-          btn.addEventListener('click', async () => {
-            const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-            try {
-              await navigator.clipboard.writeText(code);
-              btn.textContent = isZh ? '已复制' : 'Copied';
-              btn.style.color = '#40C878';
-              setTimeout(() => {
-                btn.textContent = isZh ? '复制' : 'Copy';
-                btn.style.color = '';
-              }, 1500);
-            } catch {}
-          });
-          pre.appendChild(btn);
-        });
-      });
-    </script>
+    <SiteFooter locale={locale} />
   </body>
 </html>
+
+<style>
+  .skip { position: fixed; z-index: 5; inset: 8px auto auto 8px; padding: 10px; background: var(--paper); }
+  .skip:not(:focus) { transform: translateY(-150%); }
+</style>

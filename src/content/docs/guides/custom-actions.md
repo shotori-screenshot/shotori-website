@@ -1,13 +1,13 @@
 ---
 title: Custom Toolbar Actions
-description: Extend Shotori's selection toolbar with custom SVG icons, external scripts, standardized stdin/file/OCR inputs, and clipboard, notification, or floating-pin outputs.
+description: Run your own scripts from the toolbar and send the result to the clipboard or a pin.
 section: guides
 order: 7
 ---
 
-Shotori lets you extend the selection toolbar with **Custom Actions** — custom SVG icons wired to any shell command or workflow script (image-host uploads, AI vision queries, translation pipelines, image beautifiers, or webhook integrations).
+Choose what to send to your command: an image file, image bytes on standard input or text recognized by OCR. Shotori can handle temporary files, notifications and clipboard output for you.
 
-Instead of requiring every script to manage Wayland clipboards, temporary files, or desktop notifications itself, Shotori speaks a compact **Unix I/O protocol** so most workflows fit in a single line.
+> Actions run commands with your user permissions and can send the selection or recognized text to other services. Review the command and any bundled scripts before installing an action.
 
 ## Two Ways to Define Actions
 

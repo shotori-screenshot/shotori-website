@@ -1,56 +1,50 @@
 ---
 title: Floating Pins
-description: Keep cropped screenshots, diagrams, and code snippets floating above your workspaces across monitors with smooth wheel zoom.
+description: Keep a screenshot in sight while you work in another window.
+screenshot:
+  name: pin
+  alt: A tea set pinned at 140% zoom
 section: guides
 order: 3
 ---
 
-Instead of saving temporary reference files or juggling split windows, **Pin** (<kbd>Ctrl+P</kbd>) turns any selection — annotated or raw — into a borderless, always-on-top floating window that stays on your desktop after the screenshot overlay closes.
+Select a region and press <kbd>Ctrl+P</kbd>. Your annotations stay on the pin. You can also pin the entire result of a [scrolling capture](../long-screenshots/) with the same shortcut.
 
-<video autoplay loop muted playsinline poster="/media/floating-pin-poster.webp">
-  <source src="/media/floating-pin.webm" type="video/webm" />
-  <source src="/media/floating-pin.mp4" type="video/mp4" />
-</video>
+## Move, zoom and close
 
-## Creating a Pin
+Drag a pin to move it, even across displays. Scroll over the pin to zoom, or hold <kbd>Ctrl</kbd> while scrolling to change its opacity. Press <kbd>Escape</kbd> to close it.
 
-You can create floating pins from three places:
+To change either modifier, open `shotori settings desktop`. The default wheel step is 12% per notch.
 
-1. **Interactive Overlay**: Frame a region (add annotations if desired) and click the **Pin** button or press <kbd>Ctrl+P</kbd>.
-2. **Long-Screenshot Panel**: Finish a scrolling capture directly into a floating pin with <kbd>Ctrl+P</kbd> or the panel's Pin action.
-3. **Command Line (`shotori pin`)**: Float an existing image file, piped `stdin` bytes, or a headless screen target directly:
+## Recover a pin
+
+Open the history window to find a reference you closed earlier.
 
 ```bash
-# Float an image file on a named monitor
+shotori pin --history
+```
+
+Run `shotori pin --restore` to bring back the most recent entry. If a click-through pin is out of reach, run `shotori pin --unlock` to make all pins interactive again.
+
+Shotori keeps up to 50 entries by default. To turn off persistent pin history, set `max_history = 0` in the `[pin]` section of [settings.toml](../../reference/settings/).
+
+## Pin a file or clipboard item
+
+```bash
+# Pin an image or plain text from the clipboard
+shotori pin --clipboard
+
+# Center a file on a named display
 shotori pin architecture.png --output DP-2
 
-# Float at exact global logical coordinates
+# Place the top left corner at a specific desktop position
 shotori pin palette.png --at 80,120
 
-# Capture and pin the currently focused window immediately
+# Capture and pin the focused window
 shotori pin --window
 
-# Pipe PNG bytes from another tool into a desktop pin
-cat chart.png | shotori pin -
+# Read an image from standard input
+shotori pin - < chart.png
 ```
 
-> When `shotori tray` or another pin process is already running, new `shotori pin` invocations hand off their image over a local Unix socket to the resident owner process automatically.
-
-## Interacting with Pins
-
-- **Move across monitors**: Drag anywhere inside a pin to reposition it, including across mixed-HiDPI output boundaries. Shotori tracks each monitor's physical capture scale so pins stay razor-sharp.
-- **Smooth Wheel Zoom**: Scroll the mouse wheel over a pin to scale it up or down (`pin.zoom_step`, default `12%` per notch). Require a modifier key (`ctrl`, `alt`, or `shift`) via `pin.zoom_modifier` if you prefer accidental-scroll protection.
-- **Dismiss**: Close an active pin with <kbd>Escape</kbd> or its context controls when you're done referencing it.
-
-## Pin Preferences (`[pin]`)
-
-Customize floating pin appearance and behavior in `shotori settings desktop` or `~/.config/shotori/settings.toml`:
-
-```toml
-[pin]
-zoom_modifier = "none" # "none" | "ctrl" | "alt" | "shift"
-zoom_step = 12         # 5..=50 (% per wheel notch; 12 = 1.12x)
-show_border = true     # Subtle accent-tinted frame (theme.pin_border)
-shadow = true          # Drop shadow for separation over bright/dark windows
-snap_to_edge = false   # Snap pin edges near screen boundaries
-```
+See the [command reference](../../reference/cli/) for options to show, hide or close all pins.

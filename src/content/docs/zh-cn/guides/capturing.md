@@ -1,11 +1,14 @@
 ---
 title: 区域与窗口截图
-description: 多显示器混合缩放物理像素冻结、合成器 IPC 窗口吸附、像素放大镜 HUD、命令行预选目标与无界面静默截图。
+description: 截取窗口、局部区域或整块屏幕，也可以在命令行中预先指定目标。
+screenshot:
+  name: selection
+  alt: 湖心岛选区四周的控制点和尺寸标签
 section: guides
 order: 1
 ---
 
-Shotori 通过 `zwlr-screencopy-v1` 直接按每块显示器的原始物理分辨率抓取帧缓冲，再通过 `wlr-layer-shell` 在所有屏幕上同步铺开交互遮罩。
+运行 `shotori`，按住鼠标拖出选区。拖动边缘的控制点可微调范围，拖动选区内的空白处可整体移动。
 
 ## 多显示器与混合缩放适配
 
@@ -39,7 +42,7 @@ Shotori 通过 `zwlr-screencopy-v1` 直接按每块显示器的原始物理分�
 shotori gui --window                  # 自动预选当前焦点窗口
 shotori gui --screen                  # 自动预选当前焦点屏幕
 shotori gui --output DP-1             # 预选指定名称的 Wayland 显示器
-shotori gui --region "100,200 800x600"# 预选指定逻辑坐标区域
+shotori gui --region "100,200 800x600" # 预选指定逻辑坐标区域
 shotori gui --full                    # 预选整个桌面所有屏幕
 shotori gui --delay 3 --window        # 延时 3 秒（方便展开右键菜单）后冻结预选
 shotori gui --window --tool rectangle # 预选焦点窗口并立即挂载矩形工具

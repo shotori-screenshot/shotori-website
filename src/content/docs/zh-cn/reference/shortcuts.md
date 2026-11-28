@@ -5,7 +5,7 @@ section: reference
 order: 2
 ---
 
-下方全部 **25 项操作与工具快捷键**均可在 `shotori settings keys` 或 `~/.config/shotori/settings.toml` 的 `[keys]` 段中自由重绑，工具栏悬停提示也会实时同步显示你自定义的键位。
+运行 `shotori settings keys` 可修改操作和工具的快捷键，也可以编辑 `~/.config/shotori/settings.toml` 的 `[keys]` 段。工具栏提示会显示当前键位。
 
 ## 系统保留键
 
@@ -13,6 +13,17 @@ order: 2
 | --- | --- |
 | <kbd>Enter</kbd> | 确认当前文字输入；若不在编辑框内，则**将选区复制到剪贴板**并退出 |
 | <kbd>Escape</kbd> | 逐层退出：优先关闭最内层下拉菜单/弹窗/未完成绘制，最后退出截图遮罩或关闭贴图 |
+
+## 微调选区
+
+没有选中标注时，按方向键移动整个选区。要调整单边，按住 <kbd>Ctrl</kbd> 再按对应方向键。
+
+| 按键 | 效果 |
+| --- | --- |
+| 方向键 | 移动 1 像素 |
+| <kbd>Shift</kbd> + 方向键 | 移动 10 像素 |
+| <kbd>Ctrl</kbd> + 方向键 | 对应边向外扩展 1 像素 |
+| <kbd>Ctrl+Shift</kbd> + 方向键 | 对应边向内收缩 1 像素 |
 
 ## 截图与导出快捷键
 

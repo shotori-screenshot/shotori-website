@@ -1,6 +1,6 @@
 ---
 title: CLI Subcommands
-description: Complete command-line reference for shotori gui, full, ocr, qr, pin, outputs, tray, settings, global flags, and geometry syntax.
+description: Capture the screen, extract text, scan a QR code, manage pins or open a settings page.
 section: reference
 order: 1
 ---
@@ -78,8 +78,15 @@ Floats an image file (`-` for `stdin`) or a live screen capture (`-f`, `-s`, `-o
 | Flag | Description |
 | --- | --- |
 | `[IMAGE]` | Image file to pin (`-` for stdin) |
-| `-f` / `-s` / `-r` / `-w` | Live capture target when `[IMAGE]` is omitted |
-| `-o`, `--output <NAME>` | Captures `<NAME>` when `[IMAGE]` is omitted, or centers `[IMAGE]` on `<NAME>` |
+| `-c`, `--clipboard` | Pin the image or plain text on the clipboard |
+| `--history` | Open pin history |
+| `--restore` | Restore the most recent entry |
+| `--restore-id <ID>` | Restore a pin by its history ID |
+| `--unlock` | Turn off click-through for all pins |
+| `--toggle-hide` | Hide or show all pins |
+| `--close-all` | Close all active pins |
+| `-f` / `-s` / `-r` / `-w` | Capture all displays, the active display, a region or the focused window |
+| `-o`, `--output <NAME>` | Capture this display, or center a file or clipboard item on it |
 | `--at <X,Y>` | Place the pin's top-left corner at global logical coordinates `X,Y` (supports negative coords) |
 | `-d`, `--delay <SECONDS>` | Delay before live screen capture |
 

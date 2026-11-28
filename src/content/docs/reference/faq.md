@@ -1,40 +1,41 @@
 ---
 title: FAQ & Troubleshooting
-description: Answers to common questions about Wayland compositor compatibility, offline OCR privacy, manual long-screenshot scrolling, and HiDPI setups.
+description: Check desktop support, find local files and resolve common capture issues.
 section: reference
 order: 6
 ---
 
-## Which Wayland compositors are supported?
+## Can I use Shotori on my desktop?
 
-Shotori requires `zwlr-screencopy-v1` (and `wlr-layer-shell-v1` for the interactive overlay), which virtually all wlroots-adjacent compositors implement: **niri**, **Hyprland**, **sway**, **river**, **labwc**, **Wayfire**, **KWin**, and **COSMIC**.
+On Linux, Shotori needs a Wayland compositor with `wlr-screencopy` and `layer-shell`. The [installation guide](../../getting-started/installation/) includes bindings for niri, Hyprland and sway. GNOME Mutter and X11 are unsupported.
 
-Window-snapping IPC (`window_snap`) currently speaks native IPC on **niri**, **sway**, and **Hyprland**; pixel-based `smart_region` snapping works on every supported compositor.
+If selection works but windows don't snap, check `window_snap` in `[capture]`. Window detection uses compositor integration. You can still drag a rectangle or use `smart_region` to find edges in the captured image.
 
-**GNOME (Mutter)** does not implement `zwlr-screencopy-v1`, and **X11** is not supported.
+## Does OCR send my screenshots anywhere?
 
-## Is my screenshot or OCR text ever uploaded anywhere?
+Built-in [OCR](../../guides/ocr/) and [QR scanning](../../guides/qr/) process your selection on your device. OCR may ask to download ONNX Runtime and model files during setup. Once installed, recognition works offline.
 
-**Never.** Shotori contains zero telemetry and zero cloud service calls. The only network request Shotori can ever make is downloading a bundled PP-OCR ONNX model archive once on first OCR use (verified with SHA-256), or never at all if you supply [Custom OCR Models](../ocr-custom-models/) or don't use OCR.
+[Custom actions](../../guides/custom-actions/) run commands you configure. An upload script, for instance, can send images or text to another service.
 
-## Why do I scroll manually during long screenshots?
+## Why do I scroll the page myself?
 
-Wayland compositors coalesce and route synthetic scroll-wheel events differently across GTK, Qt, Electron, browsers, and terminal emulators — making automated scroll injection unreliable on Linux desktops. Scrolling naturally yourself works across 100% of applications today (including horizontal tables and pan-only canvas viewers) while Shotori stitches frames live at ~35 fps.
+Each application handles scrolling differently. Use the mouse wheel, trackpad or scrollbar as usual and watch the preview. For a wide table, switch to horizontal capture before scrolling.
 
-## Why did a long screenshot pause or stop early?
+## Why did the preview stop growing?
 
-Two safety guards protect your stitched canvas from silent corruption:
+Scroll back until a few lines from the end of the preview are visible. Then move forward slowly. If a video or floating window keeps changing inside the selection, try framing just the moving text. See [Long screenshots](../../guides/long-screenshots/) for length limits and recovery steps.
 
-1. **Non-scrolling regions**: If a large portion of your selection doesn't move with the scroll (such as a playing video or an unanchored modal), the session stops safely and **keeps everything captured so far**. Re-select just the inner scrolling pane for a clean full-length stitch.
-2. **Fast flicks past the overlap window**: If a single wheel flick jumps farther than two frames share in common, Shotori refuses to guess and pauses cleanly — scroll slightly back into the last captured lines and stitching resumes byte-exact.
+## Why is a clipboard process still running?
 
-## My clipboard clears when Shotori exits?
+On Wayland, another app may ask for clipboard data after the capture window closes. Shotori can keep a small helper running to supply the image or text until another item replaces it.
 
-On Wayland, clipboard ownership requires a live client. Shotori automatically spawns a tiny internal `--clipboard-daemon` background helper via `wlr-data-control` when copying PNGs or text so your clipboard contents remain available until another app replaces them.
+## Where are my files?
 
-## Where do configuration and cache files live?
+| Item | Default location |
+| --- | --- |
+| Settings | `~/.config/shotori/settings.toml` |
+| Theme | `~/.config/shotori/theme.toml` |
+| OCR models | `~/.local/share/shotori/ocr-models` |
+| Direct saves | `~/Pictures/Shotori` |
 
-- **Settings**: `~/.config/shotori/settings.toml`
-- **Theme**: `~/.config/shotori/theme.toml`
-- **Bundled OCR Model Cache**: `~/.local/share/shotori/ocr-models` (`$XDG_DATA_HOME/shotori/ocr-models`)
-- **Default Direct-Save Folder**: `~/Pictures/Shotori`
+The configuration and data directories follow `XDG_CONFIG_HOME` and `XDG_DATA_HOME`. Change the save folder in [export settings](../settings/).

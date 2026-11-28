@@ -1,0 +1,52 @@
+<script is:inline>
+  (() => {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const key = 'shotori-theme';
+    const root = document.documentElement;
+    let preference;
+
+    function apply() {
+      const dark = preference ? preference === 'dark' : system.matches;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      // Leave responsive image selection to the browser, even for a manual theme.
+      document.querySelectorAll('source[data-night]').forEach(source => {
+        source.media = dark ? source.dataset.night : 'not all';
+      });
+    }
+
+    function restore() {
+      try {
+        const saved = localStorage.getItem(key);
+        preference = saved === 'dark' || saved === 'light' ? saved : null;
+      } catch {
+        // The current tab can still toggle the theme without storage.
+      }
+      apply();
+    }
+
+    restore();
+    // The HTML is complete at "interactive", before deferred scripts finish.
+    document.addEventListener('readystatechange', () => {
+      apply();
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const dark = root.dataset.theme !== 'dark';
+        preference = dark === system.matches ? null : dark ? 'dark' : 'light';
+        apply();
+        try {
+          if (preference) localStorage.setItem(key, preference);
+          else localStorage.removeItem(key);
+        } catch {
+          // Continue with the in-memory preference.
+        }
+      });
+    }, { once: true });
+
+    system.addEventListener('change', apply);
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) restore();
+    });
+  })();
+</script>

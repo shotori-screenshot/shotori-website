@@ -6,10 +6,6 @@ export interface DocNavItem {
     en: string;
     'zh-cn': string;
   };
-  badge?: {
-    en: string;
-    'zh-cn': string;
-  };
 }
 
 export interface DocNavGroup {
@@ -31,7 +27,7 @@ export const DOCS_NAV: DocNavGroup[] = [
     items: [
       {
         slug: 'getting-started/installation',
-        label: { en: 'Installation & Compositors', 'zh-cn': '安装与合成器配置' },
+        label: { en: 'Installation', 'zh-cn': '安装与合成器配置' },
       },
       {
         slug: 'getting-started/quick-start',
@@ -69,11 +65,10 @@ export const DOCS_NAV: DocNavGroup[] = [
       {
         slug: 'guides/qr',
         label: { en: 'QR Code Scanner', 'zh-cn': '二维码识别' },
-        badge: { en: 'v0.18.1', 'zh-cn': 'v0.18.1' },
       },
       {
         slug: 'guides/custom-actions',
-        label: { en: 'Custom Toolbar Actions', 'zh-cn': '自定义工具栏动作' },
+        label: { en: 'Custom Actions', 'zh-cn': '自定义工具栏动作' },
       },
     ],
   },
@@ -106,7 +101,7 @@ export const DOCS_NAV: DocNavGroup[] = [
       },
       {
         slug: 'reference/faq',
-        label: { en: 'FAQ & Troubleshooting', 'zh-cn': '常见问题解答' },
+        label: { en: 'Troubleshooting', 'zh-cn': '常见问题解答' },
       },
     ],
   },

@@ -1,6 +1,6 @@
 ---
 title: 命令行参考 (CLI)
-description: shotori gui、full、ocr、qr、pin、outputs、tray、settings 全部子命令、全局参数与几何坐标语法手册。
+description: 从命令行截图、识别文字和二维码、管理贴图，或打开指定的设置页。
 section: reference
 order: 1
 ---
@@ -78,8 +78,15 @@ shotori [GLOBAL_OPTIONS] [COMMAND]
 | 参数 | 说明 |
 | --- | --- |
 | `[IMAGE]` | 要贴图的图片路径（或 `-` 从标准输入读取） |
-| `-f` / `-s` / `-r` / `-w` | 省略 `[IMAGE]` 时的实时屏幕捕获目标 |
-| `-o`, `--output <NAME>` | 省略 `[IMAGE]` 时截取该显示器；提供 `[IMAGE]` 时将贴图居中放置到该显示器 |
+| `-c`, `--clipboard` | 贴出剪贴板中的图片或纯文本 |
+| `--history` | 打开贴图历史 |
+| `--restore` | 恢复最近一条贴图记录 |
+| `--restore-id <ID>` | 按历史记录 ID 恢复贴图 |
+| `--unlock` | 解除所有贴图的鼠标穿透 |
+| `--toggle-hide` | 隐藏或显示所有贴图 |
+| `--close-all` | 关闭所有贴图 |
+| `-f` / `-s` / `-r` / `-w` | 截取所有屏幕、当前屏幕、指定区域或焦点窗口 |
+| `-o`, `--output <NAME>` | 截取指定显示器，或把文件、剪贴板贴图居中放在该显示器上 |
 | `--at <X,Y>` | 将贴图左上角放置在全局逻辑坐标 `X,Y`（支持多屏负坐标） |
 | `-d`, `--delay <SECONDS>` | 屏幕捕获前的延时秒数 |
 

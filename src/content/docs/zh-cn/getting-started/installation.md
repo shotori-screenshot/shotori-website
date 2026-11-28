@@ -1,61 +1,63 @@
 ---
 title: 安装与合成器配置
-description: 从 AUR、crates.io 或 GitHub Releases 安装 Shotori，配置桌面启动项，并在 niri、Hyprland、sway 等 Wayland 合成器中绑定快捷键。
+description: 在 Linux 上安装 Shotori，试着截一张图，再为 niri、Hyprland 或 sway 绑定快捷键。
 section: getting-started
 order: 1
 ---
 
-Shotori 是纯 Rust 编写的 Wayland 原生截图工具，底层基于 `zwlr-screencopy-v1` 与 `wlr-layer-shell-v1` 协议，整套界面由 `gpui-kit` 在 GPU 上直接手绘渲染。
+## 选择安装方式
 
-## 环境要求
+请先确认你的 Wayland 合成器支持 **wlr-screencopy** 和 **layer-shell** 协议。Shotori 暂不支持 X11 和 GNOME Mutter。
 
-- **Wayland 合成器**：需实现 `zwlr-screencopy-v1` 协议——已在 **niri** 与 **Hyprland** 上日常深度实测，并兼容 **sway**、**river**、**labwc**、**Wayfire**、**KWin**、**COSMIC** 等 wlroots 系合成器。*（不支持 GNOME Mutter 与 X11。）*
-- **`xdg-desktop-portal`**：用于调起系统“另存为”文件对话框（主流桌面发行版均默认预装；若开启[直接保存](../../reference/settings/)则连对话框都可跳过）。
-- **通知守护进程** *（可选）*：`mako`、`dunst`、`swaync` 等标准 `org.freedesktop.Notifications` 服务。
+### Arch Linux
 
-## 安装方式
-
-### Arch Linux (AUR)
-
-AUR 包提供预编译二进制，并自动完成桌面启动器入口（`.desktop`）与应用图标安装：
+想使用主分支的新功能，可以用 AUR 助手安装开发版：
 
 ```bash
-paru -S shotori
-# 或使用 yay：
-yay -S shotori
+paru -S shotori-git
 ```
 
-### crates.io (Cargo)
-
-使用稳定版 Rust 工具链（Edition 2024）从源码构建（Release 配置会自动剥离符号表以减小体积）：
-
-```bash
-cargo install shotori
-```
+如果想使用发布版，预编译包选 `shotori-bin`，在本机编译选 `shotori`。三个包都包含桌面启动项和应用图标。
 
 ### GitHub Releases
 
-也可直接前往 [GitHub Releases](https://github.com/shotori-screenshot/shotori/releases) 下载最新预编译二进制压缩包，解压后将 `shotori` 放入 `PATH`（例如 `~/.local/bin/shotori`）。
+在 [GitHub Releases](https://github.com/shotori-screenshot/shotori/releases) 下载对应处理器架构的压缩包。解压后，将可执行文件放到 `PATH` 中的目录，例如 `~/.local/bin/shotori`。
 
-### 安装桌面图标与启动器入口（手动安装时）
+### 从源码构建
 
-托盘与通知图标已直接内嵌在二进制中，开箱即用。若通过 `cargo install` 或压缩包手动安装，且希望在应用启动器（如 fuzzel、rofi、walker）中看到 Shotori，可在源码或发行包目录执行：
+文档截图展示的是 Native Shell（NSH）界面。要从源码体验，请先安装稳定版 Rust、GTK 4.14 或更高版本、gtk4-layer-shell 1.x 及相关[构建依赖](https://github.com/shotori-screenshot/shotori/blob/main/CONTRIBUTING.md#getting-set-up)，然后执行：
+
+```bash
+git clone https://github.com/shotori-screenshot/shotori
+cd shotori
+cargo install --locked --path crates/shotori
+```
+
+要让应用启动器显示 Shotori，在仓库根目录执行：
 
 ```bash
 sh scripts/install-desktop.sh
 ```
 
-脚本默认安装到 `~/.local/share`，无需 `root` 权限。发行版打包者可执行：
+脚本默认安装到 `~/.local/share`。发行版打包时可使用 `DESTDIR="$pkgdir" sh scripts/install-desktop.sh /usr`。
+
+## 试着截一张图
 
 ```bash
-DESTDIR="$pkgdir" sh scripts/install-desktop.sh /usr
+shotori
 ```
+
+拖动鼠标框选一块区域，按 <kbd>Enter</kbd> 复制，再到其他应用中粘贴，确认截图成功。
+
+“另存为”对话框依赖 `xdg-desktop-portal`。想把截图写到固定目录，可以开启[直接保存](../../reference/settings/)。需要桌面通知时，可使用 mako、dunst 或 swaync 等通知服务。
 
 ## 绑定合成器快捷键
 
 将 Shotori 绑定到顺手的全局快捷键即可随时唤起：
 
-### niri (`~/.config/niri/config.kdl`)
+### niri
+
+`~/.config/niri/config.kdl`
 
 ```kdl
 binds {
@@ -65,7 +67,9 @@ binds {
 }
 ```
 
-### Hyprland (`~/.config/hypr/hyprland.conf`)
+### Hyprland
+
+`~/.config/hypr/hyprland.conf`
 
 ```ini
 bind = SUPER SHIFT, S, exec, shotori
@@ -73,7 +77,9 @@ bind = , Print, exec, shotori full --screen --clipboard
 bind = SUPER, Print, exec, shotori gui --window
 ```
 
-### sway (`~/.config/sway/config`)
+### sway
+
+`~/.config/sway/config`
 
 ```ini
 bindsym $mod+Shift+s exec shotori

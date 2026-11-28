@@ -1,13 +1,14 @@
 ---
 title: Settings & Direct Save
-description: Complete guide to shotori settings and ~/.config/shotori/settings.toml — direct save without dialogs, filename templates, toolbar editor, and notifications.
+description: Choose a save folder, set a filename pattern and arrange your toolbar.
+screenshot:
+  name: capture
+  alt: Capture and toolbar settings
 section: reference
 order: 3
 ---
 
-Shotori stores all behavioral preferences in `~/.config/shotori/settings.toml`. You can edit settings visually through **`shotori settings [PAGE]`** (or the tray menu) or edit the TOML file by hand — unknown keys are preserved safely.
-
-![Shotori Settings — Toolbar & Capture](/media/settings/capture.webp)
+Open `shotori settings` to change preferences, or edit `~/.config/shotori/settings.toml` directly.
 
 ## Direct Save Without Dialog (`[export]`)
 
@@ -126,6 +127,11 @@ zoom_step = 12         # 5..=50
 show_border = true
 shadow = true
 snap_to_edge = false
+snap_to_pins = true
+opacity_modifier = "ctrl"
+opacity = 100
+double_click = "none"
+max_history = 50          # 0 to 200, set to 0 to disable persistent history
 
 [scroll]
 default_axis = "vertical" # "vertical" | "horizontal"

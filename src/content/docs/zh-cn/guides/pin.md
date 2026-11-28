@@ -1,54 +1,50 @@
 ---
 title: 桌面置顶贴图
-description: 将代码片段、设计稿或对比截图钉在所有工作区最顶层，支持跨显示器拖拽与滚轮平滑缩放。
+description: 让参考图浮在其他窗口上方，切换应用时也能随时对照。
+screenshot:
+  name: pin
+  alt: 茶具局部贴图，放大至 140%
 section: guides
 order: 3
 ---
 
-无需为了临时对照一段接口文档、报错信息或配色方案而反复保存临时文件或切分窗口——**贴图 (Pin)**（<kbd>Ctrl+P</kbd>）可将当前选区（连同上面的标注）直接变成置顶无边框浮动小窗，在截图界面关闭后依然常驻桌面。
+框选后按 <kbd>Ctrl+P</kbd>，标注也会一起留在贴图上。截完[滚动长图](../long-screenshots/)后，用同一个快捷键就能把整张长图贴到桌面。
 
-<video autoplay loop muted playsinline poster="/media/floating-pin-poster.webp">
-  <source src="/media/floating-pin.webm" type="video/webm" />
-  <source src="/media/floating-pin.mp4" type="video/mp4" />
-</video>
+## 移动、缩放和关闭
 
-## 创建贴图的三种途径
+拖住贴图就能移动，也可以跨屏拖动。把指针放在贴图上，滚动滚轮调整大小，按住 <kbd>Ctrl</kbd> 滚动则调整透明度。用完按 <kbd>Escape</kbd> 关闭。
 
-1. **交互截图工具栏**：框选区域（可先添加标注）后点击**贴图**按钮或按下 <kbd>Ctrl+P</kbd>。
-2. **滚动长截图面板**：长截图拼接完成后，直接按 <kbd>Ctrl+P</kbd> 或点击面板上的贴图按钮，将整张长图钉在桌面旁对照阅读。
-3. **命令行直出 (`shotori pin`)**：无需打开选区遮罩，直接把本地图片、管道流或屏幕区域钉到桌面：
+滚轮每格默认缩放 12%。运行 `shotori settings desktop` 可以调整缩放步长和修饰键。
+
+## 找回关掉的贴图
+
+运行下面的命令打开贴图历史，从缩略图中找到之前的参考图。
 
 ```bash
-# 将本地图片居中钉到指定显示器
+shotori pin --history
+```
+
+如果只想找回最近一张，直接运行 `shotori pin --restore`。开启鼠标穿透后点不到贴图时，运行 `shotori pin --unlock` 可以解除所有贴图的穿透状态。
+
+默认最多保留 50 条记录。要关闭贴图历史的持久化，在 [settings.toml](../../reference/settings/) 的 `[pin]` 段设置 `max_history = 0`。
+
+## 从文件或剪贴板创建贴图
+
+```bash
+# 贴出剪贴板中的图片或纯文本
+shotori pin --clipboard
+
+# 把图片居中放在指定显示器上
 shotori pin architecture.png --output DP-2
 
-# 将图片钉到全局逻辑坐标 (80, 120)
+# 把贴图左上角放在桌面坐标 (80, 120)
 shotori pin palette.png --at 80,120
 
-# 立即捕获当前焦点窗口并钉成置顶贴图
+# 截取当前焦点窗口并贴到桌面
 shotori pin --window
 
-# 从标准输入管道读取 PNG 并生成贴图
-cat chart.png | shotori pin -
+# 从标准输入读取图片
+shotori pin - < chart.png
 ```
 
-> 当后台已有 `shotori tray` 或贴图宿主进程运行时，新的 `shotori pin` 命令会自动通过本地 Unix Socket 将图像移交给现有常驻进程统一托管。
-
-## 贴图交互操作
-
-- **跨显示器自由拖动**：按住贴图任意位置即可拖动；跨越不同缩放倍率的显示器时，Shotori 会按各屏幕真实物理倍率精确渲染，保持边缘锐利。
-- **滚轮平滑缩放**：在贴图上滚动鼠标滚轮即可无级放大或缩小（默认每格 `12%`）。若担心误触滚轮，可在配置中设置 `pin.zoom_modifier = "ctrl"`（或 `"alt"` / `"shift"`）。
-- **关闭贴图**：对照完毕后按 <kbd>Escape</kbd> 或右键关闭即可销毁该贴图。
-
-## 贴图配置项 (`[pin]`)
-
-在 `shotori settings desktop` 或 `~/.config/shotori/settings.toml` 中调整贴图外观与行为：
-
-```toml
-[pin]
-zoom_modifier = "none" # "none" | "ctrl" | "alt" | "shift"
-zoom_step = 12         # 5..=50（滚轮每格缩放百分比；12 即 1.12x）
-show_border = true     # 显示跟随主题强调色的细边框 (theme.pin_border)
-shadow = true          # 开启投影以区分深浅色背景窗口
-snap_to_edge = false   # 靠近屏幕边缘时自动吸附
-```
+批量隐藏、显示和关闭贴图的参数见[命令行参考](../../reference/cli/)。

@@ -1,16 +1,14 @@
 ---
 title: Annotation Studio
-description: Master Shotori's 14 vector & pixel annotation tools, post-placement editing, sequence badges, magnifier lenses, spotlights, and whole-object erasure.
+description: Add shapes, arrows and labels to a selection. You can still edit each mark before exporting.
+screenshot:
+  name: annotation
+  alt: A selected arrow and its shape, width and color controls
 section: guides
 order: 2
 ---
 
-Every annotation in Shotori is an object on a live scene graph — never baked prematurely into flat pixels while you work. You can draw, reselect, move, resize, restyle, group-drag, or undo any mark at any point before exporting.
-
-<video autoplay loop muted playsinline poster="/media/annotations-suite-poster.webp">
-  <source src="/media/annotations-suite.webm" type="video/webm" />
-  <source src="/media/annotations-suite.mp4" type="video/mp4" />
-</video>
+Press <kbd>A</kbd> and drag to point out a detail. Press <kbd>V</kbd> to select the arrow again, then move it or change its color.
 
 ## The 14 Annotation Tools
 

@@ -16,18 +16,17 @@ export async function getSearchEntries(locale: Locale, base?: string): Promise<S
 
       if (!found) continue;
 
-      const bodySnippet = (found.body ?? '')
-        .replace(/```[\s\S]*?```/g, ' ')
-        .replace(/[#>*_`|\[\]()-]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .slice(0, 600);
+      // Keep flags and settings keys searchable, including those near the end of a guide.
+      const body = found.body ?? '';
+      const terms = body.match(/[\p{L}\p{N}_.+\/-]+/gu) ?? [];
+      const keywords = [...new Set(terms)].join(' ');
 
       entries.push({
         title: found.data.title,
         description: found.data.description,
         section: group.title[locale],
         href: docHref(locale, navItem.slug, base),
-        keywords: `${navItem.slug} ${bodySnippet}`,
+        keywords: `${navItem.slug} ${keywords}`,
       });
     }
   }

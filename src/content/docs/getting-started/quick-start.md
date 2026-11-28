@@ -1,44 +1,38 @@
 ---
 title: Quick Start
-description: Freeze your screens, snap a selection, annotate in place, and route pixels to the clipboard, disk, pins, OCR, QR, or stitched long captures.
+description: Take a screenshot, point out a detail and paste the result into a message.
+screenshot:
+  name: selection
+  alt: A pine island selected in Shotori with the toolbar below
 section: getting-started
 order: 2
 ---
 
-Run `shotori` (or press your bound shortcut). Every connected monitor freezes immediately so transient menus, hover states, and animations never slip away while you aim.
+Run `shotori` or use the shortcut you set during [installation](../installation/). The screen freezes, so an open menu or tooltip stays in place while you frame it.
 
-## 1. Frame a Selection
+## 1. Choose a region
 
-- **Click & hover to snap**: With `smart_region` and `[capture] window_snap` enabled (the default), hovering highlights compositor windows and UI regions automatically. Click once to snap, or roll the mouse wheel to step up/down the detected region hierarchy.
-- **Drag freely**: Press and drag anywhere to frame a custom rectangle — even **spanning across multiple monitors** with mixed HiDPI scale factors.
-- **Fine-tune handles**: Drag any of the **8 orange handles** (corners and edge midpoints) to adjust the crop. While dragging a handle, a **3× pixel loupe** helps align edges to the exact pixel. Drag inside an unmarked region to reposition the whole crop.
+Drag around the area you want to share. To capture a window, hover over it and click when its outline appears. Scroll before clicking to move between [regions inside the window](../../guides/capturing/).
 
-## 2. Annotate (Optional)
+Drag an edge or corner to adjust the crop. The loupe helps you align the edge with the nearest pixel. Drag inside the selection to move it.
 
-Pick any tool from the floating toolbar anchored below your selection (or press its single-key shortcut):
+## 2. Add an arrow
 
-| Key | Tool | Quick Tip |
-| --- | --- | --- |
-| <kbd>R</kbd> / <kbd>E</kbd> | Rectangle / Ellipse | Adjust stroke width, fill, or corner radius in row two |
-| <kbd>A</kbd> | Arrow | Choose from 7 arrow silhouettes; drag midpoint to curve |
-| <kbd>N</kbd> | Sequence Badge | Click to place `1, 2, 3` — or drag outward to attach a callout arrow |
-| <kbd>B</kbd> / <kbd>H</kbd> | Pencil / Highlighter | Hold <kbd>Shift</kbd> with Pencil for straight segments |
-| <kbd>M</kbd> | Mosaic / Blur | Redact credentials with rectangle or brush coverage |
-| <kbd>G</kbd> / <kbd>Shift+H</kbd> | Magnifier / Spotlight | Zoom details `1×–8×` or dim everything outside focus areas |
-| <kbd>T</kbd> | Text | Full CJK/IME input, font picker, bold/italic, outline & background |
-| <kbd>D</kbd> | Eraser | Whole-object brush or rectangle marquee erasure |
+Press <kbd>A</kbd> and drag toward the detail you want to point out. Press <kbd>V</kbd> and select the arrow to move it or change its color. Use <kbd>Ctrl+Z</kbd> to undo your last edit.
 
-> Every annotation remains **live and editable** after placement. Click any mark to move, resize, recolor, or press <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> to undo and redo.
+For a series of steps, press <kbd>N</kbd> and click each point in order. The [annotation guide](../../guides/annotating/) also covers labels, highlights and magnifiers.
 
-## 3. Route Your Capture
+## 3. Copy or save
 
-Choose where the selection goes from the action section of the toolbar:
+Press <kbd>Enter</kbd> to copy the screenshot, then paste it into a message. To keep a file, press <kbd>Ctrl+S</kbd> instead. You can choose a folder each time or [set a default destination](../../reference/settings/).
 
-- **Copy (<kbd>Ctrl+C</kbd> / <kbd>Enter</kbd>)** — Writes crisp PNG bytes to the Wayland clipboard (`wlr-data-control`) and closes the overlay.
-- **Save (<kbd>Ctrl+S</kbd>)** — Opens the native portal Save dialog, or writes straight to `~/Pictures/Shotori` with zero prompts when `export.auto_save = true` is enabled in [Settings](../../reference/settings/).
-- **Pin (<kbd>Ctrl+P</kbd>)** — Floats the cropped selection as an always-on-top reference window that outlives the capture session. See [Floating Pins](../../guides/pin/).
-- **Long Screenshot (<kbd>Ctrl+L</kbd>)** — Starts a live scroll-stitching session with a side preview panel. See [Long Screenshots](../../guides/long-screenshots/).
-- **OCR (<kbd>Ctrl+O</kbd>)** — Recognizes text locally via PP-OCRv6 and copies plain text to your clipboard. See [On-Device OCR](../../guides/ocr/).
-- **QR Scan (<kbd>Ctrl+Q</kbd>)** — Decodes QR codes inside the selection and copies the payload. See [QR Code Scanner](../../guides/qr/).
+## Other ways to use a selection
 
-Press <kbd>Escape</kbd> at any time to dismiss the innermost active menu/tool first, and then cancel the capture overlay cleanly.
+| Shortcut | Result |
+| --- | --- |
+| <kbd>Ctrl+P</kbd> | [Pin a reference](../../guides/pin/) above other windows |
+| <kbd>Ctrl+L</kbd> | [Capture a scrolling page](../../guides/long-screenshots/) |
+| <kbd>Ctrl+O</kbd> | [Copy text from an image](../../guides/ocr/) |
+| <kbd>Ctrl+Q</kbd> | [Read a QR code](../../guides/qr/) |
+
+Press <kbd>Escape</kbd> to dismiss an open menu or cancel an unfinished mark. Press it again to leave the capture.

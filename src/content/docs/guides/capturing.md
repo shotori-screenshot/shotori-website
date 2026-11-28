@@ -1,11 +1,14 @@
 ---
 title: Capturing & Regions
-description: Multi-monitor physical-pixel freezing, smart region & compositor window snapping, precision HUD aids, pre-selection targets, and headless captures.
+description: Choose a window, a region or a whole display. You can also set the target from the command line.
+screenshot:
+  name: selection
+  alt: Selection handles and size label around a pine island
 section: guides
 order: 1
 ---
 
-Shotori captures frames directly from the Wayland compositor via `zwlr-screencopy-v1` at each monitor's native physical resolution, then composites an interactive `wlr-layer-shell` surface across every output simultaneously.
+Run `shotori`, then drag across the area you want. Drag a handle to adjust the edges, or drag inside the empty part of the selection to move it.
 
 ## Multi-Monitor & Mixed HiDPI Geometries
 
@@ -39,7 +42,7 @@ Skip manual framing when you already know what you want to annotate:
 shotori gui --window                  # Pre-select the focused window
 shotori gui --screen                  # Pre-select the focused monitor
 shotori gui --output DP-1             # Pre-select a named Wayland output
-shotori gui --region "100,200 800x600"# Pre-select explicit logical coordinates
+shotori gui --region "100,200 800x600" # Pre-select explicit logical coordinates
 shotori gui --full                    # Pre-select the entire desktop
 shotori gui --delay 3 --window        # Wait 3s for context menus before freezing
 shotori gui --window --tool rectangle # Pre-select window and arm Rectangle immediately

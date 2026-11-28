@@ -1,413 +1,241 @@
 ---
-import realScreenshot from '../../assets/screenshots/selection-and-pins.png';
-import CliPlayground from '../interactive/CliPlayground';
-import HeroStageShell from '../interactive/HeroStageShell';
-import InstallBar from '../interactive/InstallBar';
-import ThemeStudio from '../interactive/ThemeStudio';
-import WorkflowWorkbench from '../interactive/WorkflowWorkbench';
-import SiteFooter from '../shell/SiteFooter.astro';
-import SiteHeader from '../shell/SiteHeader.astro';
+import NativeShot from '../NativeShot.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { docHref, type Locale } from '../../lib/docs-nav';
-import { t } from '../../lib/i18n';
+import { docsVersion, repository } from '../../lib/site';
 
-interface Props {
-  locale: Locale;
-}
-
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-const isZh = locale === 'zh-cn';
-const ui = t(locale);
-const base = import.meta.env.BASE_URL;
-
-const compositors = [
-  { name: 'niri', status: isZh ? '主力实测 · IPC 窗口吸附' : 'Daily-driven · IPC snap' },
-  { name: 'Hyprland', status: isZh ? '主力实测 · IPC 窗口吸附' : 'Daily-driven · IPC snap' },
-  { name: 'sway', status: isZh ? 'GET_TREE 窗口吸附' : 'GET_TREE window snap' },
-  { name: 'river / labwc', status: isZh ? 'zwlr-screencopy 兼容' : 'zwlr-screencopy ready' },
-  { name: 'Wayfire / COSMIC', status: isZh ? 'wlroots 协议层兼容' : 'Protocol compatible' },
+const zh = locale === 'zh-cn';
+const guide = (path: string) => docHref(locale, path);
+const install = guide('getting-started/installation');
+const chapters = [
+  ['capture', '选区与标注', 'Capture & annotate'],
+  ['scroll', '长截图', 'Scrolling capture'],
+  ['pin', '置顶贴图', 'Pins'],
+  ['recognition', '文字与二维码', 'OCR & QR'],
+  ['export', '复制与保存', 'Copy & save'],
+  ['preferences', '个性化', 'Preferences'],
+  ['automation', '命令行', 'Command line'],
 ];
-
-const oldStack = isZh
-  ? [
-      'grim + slurp + wl-copy + swappy + tesseract 自己写脚本拼装',
-      '混合缩放（1.25× / 2×）外接屏常见偏移或模糊',
-      '标注一旦画完即栅格化，画歪了只能撤销重来',
-      'Wayland 长期缺少好用的跨屏置顶贴图与滚动长截图',
-    ]
-  : [
-      'Chaining grim + slurp + wl-copy + swappy + tesseract in shell scripts',
-      'Blurry crops or coordinate drift across mixed 1× / 1.25× / 2× monitors',
-      'Rasterized marks you cannot move, recolor, or renumber once placed',
-      'No native cross-monitor pins or live scrolling capture on Wayland',
-    ];
-
-const shotoriStack = isZh
-  ? [
-      '单一 Rust + gpui-kit 原生二进制，装完即用，零拼装脚本',
-      '多显示器混合缩放与旋转屏按物理像素精确对齐',
-      '14 种矢量标注落笔后仍可随时选中移动、改色与整笔擦除',
-      '内置 254px 实时预览长截图、置顶贴图、本地离线 OCR 与二维码解码',
-    ]
-  : [
-      'One native Rust + gpui-kit binary — install once, bind one key',
-      'Physical-pixel precision across rotated and mixed-HiDPI outputs',
-      '14 live vector tools you can select, drag, recolor, and object-erase',
-      'Built-in 254px live long-capture, floating pins, offline OCR & QR',
-    ];
-
-const fullCapabilities = isZh
-  ? [
-      {
-        tag: '智能捕获',
-        title: 'IPC 窗口吸附与智能层级选区',
-        body: '悬停自动高亮窗口与 UI 子区域，滚轮逐层扩缩选区；支持延时截图、跨屏框选与 1×/1.25×/2× 混合 HiDPI 旋转屏对齐。',
-        href: 'guides/capturing',
-      },
-      {
-        tag: '矢量与光学标注',
-        title: '14 种可二次编辑标注与整笔橡皮',
-        body: '矩形、椭圆、直线、折线、7 种箭头、Rubik 序号气泡、中英 IME 文字、平滑画笔、正片叠底荧光笔、马赛克/模糊、1–8× 放大镜、聚光灯与整对象橡皮擦。',
-        href: 'guides/annotating',
-      },
-      {
-        tag: '零弹窗导出',
-        title: 'Ctrl+S 直接保存与文件名模板',
-        body: '支持 strftime 时间戳与 {w}×{h} 物理宽高模板、重名自动递增后缀、PNG/JPEG/WebP 格式选择以及保存时同步写入剪贴板。',
-        href: 'reference/settings',
-      },
-      {
-        tag: '常驻托盘与贴图',
-        title: 'StatusNotifierItem 系统托盘与 Socket 托管',
-        body: '原生适配 Waybar、KDE Plasma 与 GNOME AppIndicator；内嵌图标免 root 安装，多张置顶贴图自动共享轻量常驻宿主进程。',
-        href: 'guides/pin',
-      },
-      {
-        tag: '离线识别引擎',
-        title: '6 档官方 OCR 模型与自定义 ONNX',
-        body: 'PP-OCRv6 首次下载自动做 SHA-256 校验，此后零字节联网；也支持在配置中挂接自定义 ONNX 文本检测/识别管道与二维码扫描。',
-        href: 'reference/ocr-custom-models',
-      },
-      {
-        tag: '可组合 CLI',
-        title: '全功能子命令与 Unix 管道串联',
-        body: '提供 gui / full / ocr / qr / pin / outputs / tray / settings 八大子命令，原生支持 stdout PNG 流、stdin (-) 管道与 JSON 拓扑查询。',
-        href: 'reference/cli',
-      },
-    ]
-  : [
-      {
-        tag: 'Smart Capture',
-        title: 'IPC window snap & smart UI hierarchy',
-        body: 'Hover to snap windows or nested UI containers, roll the wheel to expand/shrink regions, and stay pixel-exact across mixed 1×/1.25×/2× rotated outputs.',
-        href: 'guides/capturing',
-      },
-      {
-        tag: '14 Live Tools',
-        title: 'Post-editable vectors, redaction & optics',
-        body: 'Rect, Ellipse, Line, Polyline, 7 Arrows, Rubik Sequence Badges, CJK/IME Text, Pencil, Multiply Highlighter, Mosaic/Blur, 1–8× Magnifier, Spotlight, and Object Eraser.',
-        href: 'guides/annotating',
-      },
-      {
-        tag: 'Direct Save',
-        title: 'Zero-dialog Ctrl+S with filename templates',
-        body: 'Write directly to ~/Pictures/Shotori with strftime + {w}×{h} templates, collision-free suffixes, PNG/JPEG/WebP quality, and optional copy-on-save.',
-        href: 'reference/settings',
-      },
-      {
-        tag: 'Resident Tray',
-        title: 'StatusNotifierItem tray & shared pin host',
-        body: 'Speaks D-Bus StatusNotifierItem for Waybar, KDE Plasma, and GNOME AppIndicator with embedded icons and Unix-socket pin sharing.',
-        href: 'guides/pin',
-      },
-      {
-        tag: 'Private AI',
-        title: '6 verified OCR tiers + custom ONNX',
-        body: 'SHA-256-verified PP-OCRv6 models run 100% offline after one-time setup, alongside custom ONNX pipelines and instant local QR decoding.',
-        href: 'reference/ocr-custom-models',
-      },
-      {
-        tag: 'Composable CLI',
-        title: 'Eight subcommands built for Unix pipes',
-        body: 'Script gui, full, ocr, qr, pin, outputs --json, tray, and settings with native stdout PNG streaming, stdin (-) input, and slurp/X11 geometry.',
-        href: 'reference/cli',
-      },
-    ];
+const recognition = [
+  {
+    name: 'ocr',
+    title: zh ? '提取文字' : 'Extract text',
+    key: 'Ctrl+O',
+    alt: zh ? '在 Shotori 中选中湖景照片上方的标题' : 'The title above a lake photograph selected in Shotori',
+    text: zh ? '框选图片、扫描件或视频字幕里的文字，直接粘贴到笔记。首次下载识别组件后，离线也能用。' :
+      'Select a passage in a scan, a photo or a video frame and paste it into your notes. Recognition works offline after the first download.',
+    link: zh ? '文字识别指南' : 'Using offline OCR',
+  },
+  {
+    name: 'qr',
+    title: zh ? '识别二维码' : 'Read a QR code',
+    key: 'Ctrl+Q',
+    alt: zh ? '框选印在卡片上的 Shotori 官网二维码' : 'Shotori selecting the QR code on a printed card',
+    text: zh ? '在桌面直接框住二维码，链接或文字就会写入剪贴板。试试图里的二维码，它指向 Shotori 官网。' :
+      'Frame a QR code on your screen to copy the link or text to your clipboard. The one pictured here points to the Shotori website.',
+    link: zh ? '扫码指南' : 'Scanning QR codes',
+  },
+];
 ---
-
 <BaseLayout locale={locale}>
-  <SiteHeader locale={locale} />
-
-  <main class="flex-1">
-    <!-- HERO SECTION -->
-    <section class="relative overflow-hidden border-b border-white/8 bg-optical-grid pt-12 pb-16 sm:pt-16 sm:pb-24">
-      <div
-        class="pointer-events-none absolute inset-x-0 -top-44 h-[520px] opacity-80"
-        style="background: radial-gradient(ellipse 58% 48% at 50% 0%, rgba(255, 106, 0, 0.17), transparent 72%);"
-      />
-
-      <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-4xl text-center">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[#ff6a00]/35 bg-[#1b1516]/90 px-3.5 py-1 font-mono text-xs text-[#ff8a3d]">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#ff6a00]" />
-            <span>{ui.hero.eyebrow}</span>
-          </div>
-
-          <h1 class="mt-6 text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
-            <span class="block">{ui.hero.titleLine1}</span>
-            <span class="block bg-gradient-to-r from-[#ff8a3d] via-[#ff6a00] to-[#ffb366] bg-clip-text text-transparent">
-              {ui.hero.titleLine2}
-            </span>
-          </h1>
-
-          <p class="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[#a4aabE]">
-            {ui.hero.subtitle}
-          </p>
-
-          <!-- CTAs -->
-          <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-            <a
-              href="#install"
-              class="inline-flex items-center gap-2 rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-[#090a0f] shadow-[0_10px_32px_rgba(255,106,0,0.3)] hover:bg-[#fb7319] transition"
-            >
-              <span>{ui.hero.primaryCta}</span>
-            </a>
-            <a
-              href={docHref(locale, 'getting-started/installation', base)}
-              class="inline-flex items-center gap-2 rounded-xl border border-white/14 bg-[#141722] px-5 py-2.5 text-sm font-medium text-[#e4e7f2] hover:border-white/28 hover:bg-[#1a1e2c] transition"
-            >
-              <span>{ui.hero.secondaryCta}</span>
-            </a>
-          </div>
-
-          <!-- Interactive Install Switcher -->
-          <div class="mt-8 flex justify-center text-left">
-            <InstallBar client:load locale={locale} />
-          </div>
-
-          <!-- Technical Footnote Badges -->
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] text-[#7a8098]">
-            {ui.hero.protocols.map((badge) => (
-              <span class="inline-flex items-center gap-1.5">
-                <span class="text-[#ff6a00]">+</span>
-                {badge}
-              </span>
-            ))}
-          </div>
+  <main id="main">
+    <div class="spread">
+      <section class="intro">
+        <div>
+          <h1>{zh ? '留住一隅风景' : 'A frame of your own.'}</h1>
+          <p>{zh ? 'Shotori 是一款原生 Wayland 截图工具。框选后就能标注、贴图或提取文字。' :
+            'A native screenshot tool for Wayland. Mark up a capture, pin a detail or copy text straight from your screen.'}</p>
         </div>
+        <div class="actions">
+          <a class="install" href={install}>{zh ? '安装 Shotori' : 'Install Shotori'}</a>
+          <a class="text-link" href={guide('getting-started/quick-start')}>{zh ? '五分钟上手' : 'Quick start'}</a>
+        </div>
+      </section>
+      <NativeShot name="selection" {locale} hero alt={zh ? 'Shotori 框选湖心松树，下方显示标注工具栏' : 'Shotori selecting a pine island with the toolbar below'} />
+      <nav class="contents" aria-label={zh ? '产品功能' : 'Features'}>
+        {chapters.map(([id, cn, en]) => <a href={'#' + id}>{zh ? cn : en}</a>)}
+      </nav>
+    </div>
 
-        <!-- HERO LIVE FOOTAGE + SANDBOX STAGE -->
-        <div id="stage" class="mt-12 sm:mt-14 scroll-mt-20">
-          <HeroStageShell
-            client:load
-            locale={locale}
-            base={base}
-            realScreenshotSrc={realScreenshot.src}
-          />
+    <section class="spread story" id="capture">
+      <div>
+        <h2>{zh ? '把重点标清楚' : 'Point out the details.'}</h2>
+        <p>{zh ? '悬停选中窗口，滚动缩小范围，或跨过两块屏幕自由框选。拖动边角时，用放大镜对齐像素。' :
+          'Hover to select a window, scroll to narrow the selection, or drag across displays. A loupe helps you line up the edges.'}</p>
+        <p>{zh ? '按 N 依次标出步骤，拖出引线。画完后按 V，仍能移动标注、改变颜色。也可以用马赛克遮住不想分享的细节。' :
+          'Press N to number each step and drag to add a pointer. Use V to move or recolor a mark, or cover a detail with mosaic.'}</p>
+        <div class="links">
+          <a class="text-link" href={guide('guides/capturing')}>{zh ? '截取区域' : 'Selecting a region'}</a>
+          <a class="text-link" href={guide('guides/annotating')}>{zh ? '标注工具' : 'Annotation tools'}</a>
         </div>
       </div>
+      <NativeShot name="numbered" {locale} alt={zh ? '用 Shotori 的序号和引线标出相机的三个部件' : 'Three camera controls marked with numbered callouts in Shotori'} />
     </section>
 
-    <!-- WHY SHOTORI: ONE BINARY VS FIVE FRAGILE SCRIPTS -->
-    <section class="border-b border-white/8 bg-[#0c0e15] py-16 sm:py-20">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-10">
-          <h2 class="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
-            {isZh
-              ? '告别五个零散工具拼装，一个原生二进制全搞定'
-              : 'One native binary instead of five fragile scripts.'}
-          </h2>
-          <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#9ca1b4]">
-            {isZh
-              ? '把平时在 Wayland 桌面需要东拼西凑的截图、标注、贴图、长截图、OCR 与扫码，收束成一条零延迟的肌肉记忆。'
-              : 'Replace brittle shell pipelines with a single GPU-rendered instrument tuned for modern wlroots desktops.'}
-          </p>
-        </div>
+    <div class="spread pair">
+      <section id="scroll">
+        <NativeShot name="scroll" {locale} alt={zh ? '滚动到瀑布时，右侧预览仍保留上一屏的湖景' : 'The stitched preview includes the lake above the waterfall'} />
+        <h2>{zh ? '滚动长截图' : 'Beyond one screen.'} <kbd>Ctrl+L</kbd></h2>
+        <p>{zh ? '框住网页或聊天记录，像平时一样向下滚动。侧栏实时显示拼好的长图。遇到宽表格，还能换成横向拼接。' :
+          'Scroll through a page or conversation at your own pace. The preview grows alongside it. Switch to horizontal capture for a wide table.'}</p>
+        <a class="text-link" href={guide('guides/long-screenshots')}>{zh ? '长截图指南' : 'Scrolling capture'}</a>
+      </section>
+      <section id="pin">
+        <NativeShot name="pin" {locale} alt={zh ? '将茶具贴图放大到 140%' : 'A tea set pinned at 140% zoom'} />
+        <h2>{zh ? '置顶贴图' : 'Keep it in sight.'} <kbd>Ctrl+P</kbd></h2>
+        <p>{zh ? '把参考图钉在其他窗口上方，拖到另一块屏幕，滚动放大细节。关掉的贴图也能从历史记录找回。' :
+          'Pin a reference above other windows. Drag it to another display, scroll to zoom or bring it back later from pin history.'}</p>
+        <a class="text-link" href={guide('guides/pin')}>{zh ? '贴图与历史记录' : 'Using pins and history'}</a>
+      </section>
+    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Traditional Wayland Stack -->
-          <div class="rounded-2xl border border-white/8 bg-[#10121a] p-6">
-            <div class="flex items-center justify-between gap-2 pb-4 border-b border-white/8">
-              <span class="text-sm font-semibold text-[#9da3b8]">
-                {isZh ? '传统 Wayland 拼装工作流' : 'Typical Wayland script chain'}
-              </span>
-              <span class="font-mono text-[11px] text-[#6d738a]">grim | slurp | swappy | tesseract</span>
-            </div>
-            <ul class="mt-4 space-y-3 text-sm text-[#8c92a8]">
-              {oldStack.map((item) => (
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-1 font-mono text-xs text-[#696f86]">−</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <!-- Shotori Unified Stack -->
-          <div class="rounded-2xl border border-[#ff6a00]/35 bg-[#12141e] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
-            <div class="flex items-center justify-between gap-2 pb-4 border-b border-white/8">
-              <span class="text-sm font-semibold text-white">
-                {isZh ? 'Shotori 原生一体化工作流' : 'Shotori unified binary'}
-              </span>
-              <span class="rounded-full bg-[#ff6a00]/16 border border-[#ff6a00]/35 px-2.5 py-0.5 font-mono text-[11px] text-[#ff8a3d]">
-                shotori
-              </span>
-            </div>
-            <ul class="mt-4 space-y-3 text-sm text-[#dce1f0]">
-              {shotoriStack.map((item) => (
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-1 font-mono text-xs text-[#ff6a00]">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <!-- Compositor Matrix Strip -->
-        <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          {compositors.map((c) => (
-            <div class="rounded-xl border border-white/8 bg-[#11141e] px-3.5 py-2.5">
-              <div class="font-mono text-sm font-semibold text-white">{c.name}</div>
-              <div class="mt-0.5 text-[11px] text-[#8389a1]">{c.status}</div>
+    <section class="reading" id="recognition">
+      <div class="spread">
+        <h2>{zh ? '从画面里读出内容' : 'Read what’s on screen.'}</h2>
+        <div class="examples">
+          {recognition.map(item => (
+            <div>
+              <NativeShot {locale} name={item.name} alt={item.alt} />
+              <h3>{item.title} <kbd>{item.key}</kbd></h3>
+              <p>{item.text}</p>
+              <a class="text-link" href={guide('guides/' + item.name)}>{item.link}</a>
             </div>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- CORE WORKFLOWS (EDITORIAL REAL-VIDEO SHOWCASE) -->
-    <section id="workflows" class="scroll-mt-20 border-b border-white/8 py-20 sm:py-24">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-14">
-          <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
-            {isZh
-              ? '不只是框选复制：每一段实机录屏，都是你的日常桌面'
-              : 'Every destination after you draw a box, captured live.'}
-          </h2>
-          <p class="mt-3 text-base text-[#9ca1b4]">
-            {isZh
-              ? '以下全部演示画面均由自动化脚本在 2× HiDPI Wayland 环境实机录制，所见即所得。'
-              : 'Every clip below is recorded directly from Shotori running on a 2× HiDPI Wayland compositor — zero mockups.'}
-          </p>
+    <section class="spread story reverse" id="export">
+      <NativeShot name="export" {locale} alt={zh ? 'Shotori 的保存目录、剪贴板选项与文件名规则' : 'Save folder, clipboard options and filename template in Shotori'} />
+      <div>
+        <h2>{zh ? '复制一份，留下一份' : 'Copy now, keep a file.'}</h2>
+        <p>{zh ? '按 Enter 直接复制，或按 Ctrl+S 存到指定目录。打开“保存时同时复制到剪贴板”，就能在归档的同时把截图粘贴到对话中。' :
+          'Press Enter to copy or Ctrl+S to save. Turn on copy on save to keep a file and paste the same screenshot into a conversation.'}</p>
+        <p>{zh ? '用日期、时间和尺寸命名，按用途保存为 PNG、JPEG 或 WebP。' :
+          'Include the date, time and dimensions in filenames. Save as PNG, JPEG or WebP.'}</p>
+        <a class="text-link" href={guide('reference/settings')}>{zh ? '设置直接保存' : 'Set up direct save'}</a>
+      </div>
+    </section>
+
+    <section class="spread preferences" id="preferences">
+      <h2>{zh ? '按习惯布置工具' : 'Make the tools your own.'}</h2>
+      <div class="examples">
+        <div>
+          <NativeShot name="appearance" {locale} alt={zh ? '外观设置里的内置主题' : 'Built-in palettes in Appearance settings'} />
+          <h3>{zh ? '明暗主题' : 'Light and dark palettes'}</h3>
+          <p>{zh ? '让工具栏和贴图跟随系统切换明暗，或单独调整强调色、选区遮罩和边框。' :
+            'Follow the system appearance or pair two palettes of your choice. Fine-tune the accent, selection mask and borders.'}</p>
+          <a class="text-link" href={guide('reference/themes')}>{zh ? '主题与调色板' : 'Explore themes'}</a>
         </div>
-
-        <WorkflowWorkbench client:visible locale={locale} base={base} />
-
-        <!-- COMPLETE CAPABILITY COVERAGE GRID -->
-        <div class="mt-20 border-t border-white/8 pt-16">
-          <div class="max-w-2xl mb-9">
-            <h3 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
-              {isZh ? '面面俱到的全套能力一览' : 'Everything included in one binary.'}
-            </h3>
-            <p class="mt-2 text-sm sm:text-base text-[#9ca1b4]">
-              {isZh
-                ? '从底层多屏捕获到导出保存、托盘常驻与自定义模型，每一项细节均可直接点击查看完整文档。'
-                : 'From multi-monitor capture protocols to direct-save templates, tray hosting, and custom ONNX models — click any card for full docs.'}
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {fullCapabilities.map((cap) => (
-              <a
-                href={docHref(locale, cap.href, base)}
-                class="group flex flex-col justify-between rounded-2xl border border-white/8 bg-[#10121b] p-5 hover:border-[#ff6a00]/45 hover:bg-[#131622] transition"
-              >
-                <div>
-                  <span class="font-mono text-[11px] text-[#ff8533]">{cap.tag}</span>
-                  <h4 class="mt-2 text-base font-semibold text-white group-hover:text-[#ff944d] transition">
-                    {cap.title}
-                  </h4>
-                  <p class="mt-2 text-xs sm:text-[13.5px] leading-relaxed text-[#9ca1b4]">
-                    {cap.body}
-                  </p>
-                </div>
-                <div class="mt-4 font-mono text-[11px] text-[#7c8299] group-hover:text-[#dce1f0] transition">
-                  {isZh ? '查看文档 →' : 'Read guide →'}
-                </div>
-              </a>
-            ))}
+        <div>
+          <NativeShot name="capture" {locale} alt={zh ? '截图工具栏布局和自定义动作设置' : 'Toolbar arrangement and custom actions in capture settings'} />
+          <h3>{zh ? '工具栏与快捷键' : 'Toolbar and shortcuts'}</h3>
+          <p>{zh ? '把常用按钮拖到顺手的位置，隐藏用不到的工具。为自己的脚本配上图标和快捷键，直接从选区运行。' :
+            'Reorder or hide tools. Give a script its own icon and shortcut to run it directly on your selection.'}</p>
+          <div class="links">
+            <a class="text-link" href={guide('reference/shortcuts')}>{zh ? '快捷键' : 'Keyboard shortcuts'}</a>
+            <a class="text-link" href={guide('guides/custom-actions')}>{zh ? '自定义动作' : 'Custom actions'}</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- THEME STUDIO (ALL 19 REAL CAPTURED THEMES + LIVE TOKEN ENGINE) -->
-    <section id="themes" class="scroll-mt-20 border-b border-white/8 bg-[#0b0d14] py-20 sm:py-24">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-10">
-          <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
-            {isZh
-              ? '全部 19 套内置经典配色，每套均有实机 2× 截图'
-              : 'All 19 built-in palettes, each captured live at 2× HiDPI.'}
-          </h2>
-          <p class="mt-3 text-base text-[#9ca1b4]">
-            {isZh
-              ? '涵盖 Shotori、Capsule、Catppuccin 全家桶、Tokyo Night、Rosé Pine、Gruvbox、Nord、Dracula、Solarized、GitHub Light 与高对比度主题；支持单字段覆写并自动保证 WCAG 4.5:1 对比度。'
-              : 'Shotori, Capsule, Catppuccin, Tokyo Night, Rosé Pine, Gruvbox, Nord, Dracula, Solarized, GitHub Light, and High Contrast — or override any token in theme.toml with automatic WCAG contrast.'}
-          </p>
-        </div>
-
-        <ThemeStudio client:visible locale={locale} base={base} />
+    <section class="spread automate" id="automation">
+      <div>
+        <h2>{zh ? '从命令行调用' : 'From the command line.'}</h2>
+        <p>{zh ? '把常用操作绑到桌面快捷键，或在脚本里读取文件和标准输入。' :
+          'Bind a command to a desktop shortcut or process files and standard input in a script.'}</p>
+        <a class="text-link" href={guide('reference/cli')}>{zh ? '命令行参考' : 'Command reference'}</a>
       </div>
+      <dl>
+        <div><dt>{zh ? '复制当前屏幕' : 'Copy the active screen'}</dt><dd><code>shotori full --screen --clipboard</code></dd></div>
+        <div><dt>{zh ? '提取图片文字' : 'Read text from a file'}</dt><dd><code>shotori ocr scan.png --stdout</code></dd></div>
+        <div><dt>{zh ? '查看贴图历史' : 'Open pin history'}</dt><dd><code>shotori pin --history</code></dd></div>
+      </dl>
     </section>
-
-    <!-- CLI & COMPOSITOR KEYBIND BUILDER -->
-    <section id="cli" class="scroll-mt-20 border-b border-white/8 py-20 sm:py-24">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-10">
-          <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white">
-            {isZh
-              ? '勾选合成器快捷键，或融入 Unix 管道脚本'
-              : 'Generate compositor binds or pipe pixels through the CLI.'}
-          </h2>
-          <p class="mt-3 text-base text-[#9ca1b4]">
-            {isZh
-              ? '支持 niri / Hyprland / sway 一键生成键位配置；命令行也可直接无界面截图、识别文字、解码二维码或钉起贴图。'
-              : 'Build ready-to-paste keybinds for niri, Hyprland, or sway — or script headless captures, OCR, QR scans, and floating pins over stdout and stdin.'}
-          </p>
-        </div>
-
-        <CliPlayground client:visible locale={locale} />
+    <div class="closing spread">
+      <h2>{zh ? '开始使用 Shotori' : 'Get Shotori'}</h2>
+      <div class="actions">
+        <a class="install" href={install}>{zh ? '安装指南' : 'Installation guide'}</a>
+        <a class="text-link" href={repository}>{zh ? '在 GitHub 查看源码' : 'Source on GitHub'}</a>
+        <a class="text-link" href={guide('getting-started/quick-start')}>{zh ? '文档' : 'Docs'} v{docsVersion}</a>
       </div>
-    </section>
-
-    <!-- BOTTOM CTA -->
-    <section class="py-16 sm:py-20 bg-dot-matrix">
-      <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white">
-          {isZh ? '准备好升级你的 Wayland 截图体验了吗？' : 'Ready for a sharper Wayland screenshot workflow?'}
-        </h2>
-        <p class="mx-auto mt-3 max-w-xl text-sm sm:text-base text-[#9ca1b4]">
-          {isZh
-            ? 'Shotori 以 MIT 协议开源并持续高频迭代。欢迎在 niri、Hyprland、sway 或你的合成器上体验与反馈。'
-            : 'Shotori is free, MIT-licensed, and actively maintained. Try it on niri, Hyprland, sway, or your favorite wlroots compositor.'}
-        </p>
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-          <a
-            href={docHref(locale, 'getting-started/installation', base)}
-            class="rounded-xl bg-[#ff6a00] px-5 py-2.5 text-sm font-semibold text-[#090a0f] hover:bg-[#fb7319] transition"
-          >
-            {isZh ? '查看安装与配置指南' : 'Installation Guide'}
-          </a>
-          <a
-            href={docHref(locale, 'reference/shortcuts', base)}
-            class="rounded-xl border border-white/14 bg-[#141722] px-5 py-2.5 text-sm font-medium text-[#e4e7f2] hover:border-white/28 transition"
-          >
-            {isZh ? '浏览快捷键速查表' : 'Shortcut Cheat Sheet'}
-          </a>
-          <a
-            href="https://github.com/shotori-screenshot/shotori"
-            target="_blank"
-            rel="noreferrer"
-            class="rounded-xl border border-white/14 bg-[#141722] px-5 py-2.5 text-sm font-medium text-[#e4e7f2] hover:border-white/28 transition"
-          >
-            GitHub
-          </a>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
-
-  <SiteFooter locale={locale} />
 </BaseLayout>
+
+<style>
+  main { --space: clamp(80px, 9vw, 140px); }
+  .spread { margin-inline: var(--gutter); }
+  section { scroll-margin-top: 36px; }
+  .intro, .actions, .contents, .links, .closing {
+    display: flex;
+    align-items: center;
+    gap: 16px 26px;
+    font-size: 14px;
+  }
+  .intro, .contents, .closing { justify-content: space-between; }
+  .intro { margin: clamp(42px, 4.4vw, 76px) 0 clamp(32px, 3.1vw, 50px); align-items: flex-end; }
+  h1 { font-size: clamp(42px, 6.8vw, 98px); line-height: 1.1; letter-spacing: -.055em; }
+  h1:lang(zh) { font-size: clamp(39px, 5.2vw, 78px); letter-spacing: .07em; }
+  .intro p { margin: 16px 0 0; font-size: clamp(16px, 1.32vw, 19px); max-width: 56ch; text-wrap: balance; }
+  .intro p:lang(zh) { max-width: none; }
+  .actions { margin-bottom: 4px; white-space: nowrap; }
+  .install { background: var(--ink); color: var(--paper); padding: 14px 25px; border-radius: 5px; font-weight: 500; }
+  .install:hover { background: var(--pine); }
+  .contents { padding-block: 20px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .contents a { padding-block: 5px; }
+  .contents a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+
+  h2 { font-size: clamp(36px, 3.6vw, 56px); }
+  h2:lang(zh) { font-size: clamp(29px, 2.9vw, 44px); }
+  h3 { font-size: clamp(20px, 1.7vw, 26px); font-weight: 520; letter-spacing: -.02em; }
+  .pair h2, h3 { display: flex; gap: 14px; align-items: center; margin-top: 28px; }
+  .pair h2 { font-size: clamp(30px, 3.1vw, 48px); }
+  .pair h2:lang(zh) { font-size: clamp(26px, 2.4vw, 38px); }
+  kbd { letter-spacing: 0; font-size: 13px; }
+  p { margin: 18px 0; color: var(--muted); line-height: 1.78; font-size: clamp(16px, 1.22vw, 18px); text-wrap: pretty; }
+  .text-link { font-size: 15px; }
+  .story, .pair, .examples, .automate {
+    display: grid;
+    gap: clamp(32px, 4vw, 64px);
+    grid-template-columns: 1fr 1fr;
+  }
+  .story, .pair, .preferences, .automate { margin-block: var(--space); }
+  .story, .automate { grid-template-columns: .86fr 1.5fr; align-items: center; gap: 7%; }
+  .reverse { grid-template-columns: 1.4fr .94fr; }
+  .links { flex-wrap: wrap; }
+  .pair { grid-template-columns: 107fr 81fr; }
+  .pair p, .examples p { margin-top: .85em; max-width: 52ch; }
+  .reading { background: var(--subtle); padding-block: calc(.8 * var(--space)); }
+  .examples { margin-top: clamp(28px, 3.5vw, 52px); }
+  :is(.reverse, .preferences) :global(img) { border-radius: 7px; outline: 1px solid var(--line); outline-offset: -1px; }
+  .automate { grid-template-columns: .95fr 1.2fr; border-block: 1px solid var(--line); padding-block: 72px; }
+  dl div { display: flex; gap: 8px 16px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; padding-block: 17px; }
+  dl div + div { border-top: 1px solid var(--line); }
+  dt { font-size: 14px; color: var(--muted); }
+  dd { font-size: clamp(13px, 1.05vw, 16px); color: var(--pine); }
+  .closing { margin-bottom: var(--space); }
+
+  @media(max-width: 960px) {
+    .intro, .closing { flex-direction: column; align-items: flex-start; gap: 28px; }
+    .contents { flex-wrap: wrap; gap: 4px 20px; justify-content: flex-start; }
+    .story, .reverse, .automate { grid-template-columns: 1fr 1.2fr; gap: 5%; }
+    .reverse { grid-template-columns: 1.15fr 1fr; }
+    .closing .actions { flex-wrap: wrap; }
+  }
+  @media(max-width: 760px) {
+    main { --space: 70px; }
+    .story, .reverse, .automate, .examples, .pair { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .pair, .examples { gap: 56px; }
+    .reverse :global(picture) { order: 1; }
+    .pair h2, h3 { margin-top: 20px; }
+    .contents { font-size: 13px; }
+    .automate { padding-block: 50px; }
+    .actions { gap: 15px 20px; }
+    .install { padding-inline: 18px; }
+    .intro p { text-wrap: pretty; }
+  }
+</style>

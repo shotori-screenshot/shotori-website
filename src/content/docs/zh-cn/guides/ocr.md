@@ -1,17 +1,18 @@
 ---
 title: 本地离线 OCR
-description: 基于内置 PP-OCRv6/v5 引擎在本机离线提取中英文及多语种文字，零云端上传，支持命令行批量识别。
+description: 把截图、扫描件和视频字幕里的文字复制到剪贴板。安装识别组件后，离线也能用。
+screenshot:
+  name: ocr
+  alt: 选中湖景标题准备识别
 section: guides
 order: 5
 ---
-
-Shotori 内置基于 `rapidocr-core` 的本地光学字符识别引擎。**所有文字检测与识别均在你的本机 CPU 上离线完成**——无需注册账号、无需联网 API、零遥测，首次下载模型后不再产生任何网络请求。
 
 ## 交互式框选识字 (<kbd>Ctrl+O</kbd>)
 
 1. 运行 `shotori`，框选包含文字的任意屏幕区域（图片、视频字幕、PDF 扫描件、远程桌面或报错弹窗）。
 2. 点击工具栏上的 **OCR** 按钮或按下 <kbd>Ctrl+O</kbd>。
-3. **仅首次运行**：若所选模型尚未缓存在 `~/.local/share/shotori/ocr-models`（`$XDG_DATA_HOME/shotori/ocr-models`），Shotori 会弹出轻量下载提示（默认 `ppocrv6-small` 约 31 MB），实时显示进度并校验 SHA-256 哈希。
+3. 如果缺少 ONNX Runtime 或所选模型，确认下载。Shotori 校验文件后会将它们缓存到 `$XDG_DATA_HOME/shotori/ocr-models`，一般是 `~/.local/share/shotori/ocr-models`。
 4. 识别出的纯文本会直接写入 Wayland 剪贴板，并可选弹出桌面通知预览。
 
 ## 内置模型预设一览

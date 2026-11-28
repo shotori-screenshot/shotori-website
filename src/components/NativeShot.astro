@@ -1,0 +1,39 @@
+---
+import type { Locale } from '../lib/docs-nav';
+
+interface Props {
+  name: string;
+  locale: Locale;
+  alt: string;
+  hero?: boolean;
+}
+
+const { name, locale, alt, hero = false } = Astro.props;
+// These are compositor captures, including the toolbar, mask and handles.
+// Text-bearing windows are captured once per locale in both app themes.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/screenshots/*.webp', { eager: true });
+function image(id: string) {
+  const path = '../assets/screenshots/' + id;
+  const file = files[path + '-' + locale.slice(0, 2) + '.webp'] ?? files[path + '.webp'];
+  if (!file) throw new Error('Missing Shotori capture ' + id + ' for ' + locale);
+  return file.default;
+}
+const light = image(name);
+const dark = image('night-' + name);
+const narrow = name === 'selection' && image(name + '-narrow');
+const nightNarrow = name === 'selection' && image('night-' + name + '-narrow');
+---
+
+<picture>
+  {nightNarrow && <source media="(prefers-color-scheme: dark) and (max-width: 800px)" data-night="(max-width: 800px)"
+    srcset={nightNarrow.src} width={nightNarrow.width} height={nightNarrow.height} />}
+  <source media="(prefers-color-scheme: dark)" data-night="all" srcset={dark.src} width={dark.width} height={dark.height} />
+  {narrow && <source media="(max-width: 800px)" srcset={narrow.src} width={narrow.width} height={narrow.height} />}
+  <img src={light.src} width={light.width} height={light.height} alt={alt}
+    loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : 'auto'} />
+</picture>
+
+<style>
+  picture { display: block; min-width: 0; }
+  img { display: block; width: 100%; height: auto; }
+</style>

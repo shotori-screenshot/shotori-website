@@ -9,7 +9,7 @@ const docs = defineCollection({
     description: z.string(),
     section: z.enum(['getting-started', 'guides', 'reference']),
     order: z.number(),
-    badge: z.string().optional(),
+    screenshot: z.object({ name: z.string(), alt: z.string() }).optional(),
   }),
 });
 

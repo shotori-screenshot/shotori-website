@@ -5,7 +5,7 @@ section: reference
 order: 2
 ---
 
-All 25 action and tool chords below can be customized in `shotori settings keys` or under `[keys]` in `~/.config/shotori/settings.toml`. Toolbar tooltips automatically reflect your custom bindings.
+The action and tool shortcuts below can be customized in `shotori settings keys` or under `[keys]` in `~/.config/shotori/settings.toml`. Toolbar tooltips automatically reflect your custom bindings.
 
 ## Reserved Keys
 
@@ -13,6 +13,17 @@ All 25 action and tool chords below can be customized in `shotori settings keys`
 | --- | --- |
 | <kbd>Enter</kbd> | Commit active text input, or **Copy selection to clipboard** and exit |
 | <kbd>Escape</kbd> | Dismiss the innermost active menu/popover/draft first, then exit capture or close pin |
+
+## Adjust the selection
+
+With no annotation selected, use the arrow keys to move the crop. Hold <kbd>Ctrl</kbd> to adjust a single edge.
+
+| Keys | Effect |
+| --- | --- |
+| Arrow | Move by 1 pixel |
+| <kbd>Shift</kbd> + Arrow | Move by 10 pixels |
+| <kbd>Ctrl</kbd> + Arrow | Extend the corresponding edge by 1 pixel |
+| <kbd>Ctrl+Shift</kbd> + Arrow | Shrink that edge by 1 pixel |
 
 ## Capture & Exit Chords
 

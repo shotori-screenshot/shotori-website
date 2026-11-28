@@ -1,12 +1,14 @@
 ---
 title: 二维码识别
-description: 直接从交互选区、本地图片文件、stdin 管道或无界面屏幕捕获中离线解码二维码（v0.18.1 新增）。
+description: 识别屏幕、本地图片或标准输入中的二维码。
+screenshot:
+  name: qr
+  alt: 框选 Shotori 官网的二维码
 section: guides
 order: 6
-badge: v0.18.1
 ---
 
-自 **v0.18.1** 起，Shotori 基于 `rqrr` 内置原生二维码扫描与解码支持——无需掏出手机扫码，无需任何外部脚本或联网服务，屏幕上的二维码一框即解。
+Shotori 在本机解码二维码，将读到的文字或链接复制到剪贴板。
 
 ## 从截图遮罩扫码 (<kbd>Ctrl+Q</kbd>)
 

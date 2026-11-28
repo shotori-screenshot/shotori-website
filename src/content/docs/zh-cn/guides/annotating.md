@@ -1,16 +1,14 @@
 ---
 title: 标注与编辑工具
-description: 深入掌握 Shotori 的 14 种矢量与像素标注工具：落笔后二次编辑、Rubik 序号气泡、放大镜、聚光灯遮罩与整对象橡皮擦。
+description: 给截图添加图形、箭头和文字。导出前，每一笔都能单独编辑。
+screenshot:
+  name: annotation
+  alt: 选中的箭头及下方的样式、线宽和颜色选项
 section: guides
 order: 2
 ---
 
-Shotori 中的每一笔标注都是场景图中的独立可编辑对象，在最终导出前绝不会提前烤死在底图上。你可以随时点击选中已画好的图形进行移动、缩放、改色、多选编组或撤销重做。
-
-<video autoplay loop muted playsinline poster="/media/annotations-suite-poster.webp">
-  <source src="/media/annotations-suite.webm" type="video/webm" />
-  <source src="/media/annotations-suite.mp4" type="video/mp4" />
-</video>
+按 <kbd>A</kbd> 拖出箭头，标出想让读者注意的地方。按 <kbd>V</kbd> 重新选中箭头，就能移动它或修改颜色。
 
 ## 14 种内置标注工具
 
@@ -38,7 +36,7 @@ Shotori 中的每一笔标注都是场景图中的独立可编辑对象，在最
 
 ### 整对象橡皮擦与多选编辑
 
-- **整对象橡皮擦 (<kbd>D</kbd>)** — v0.18 采用整对象擦除设计：无论用**画笔扫过**还是**矩形框选**，触碰到的图形、放大镜、聚光灯或序号气泡都会干净整笔移除，且单次手势合并为一步 <kbd>Ctrl+Z</kbd> 撤销记录。
+- **整对象橡皮擦 (<kbd>D</kbd>)** — 用画笔扫过或框选要删除的标注。按一次 <kbd>Ctrl+Z</kbd> 就能恢复这次擦掉的所有标注。
 - **选择工具 (<kbd>V</kbd>)** — 单击选中单个对象并显示控制柄；<kbd>Shift</kbd>+单击或拖出框选框可多选移动整组标注，且自动约束不越出裁剪框边界。
 - **清空全部 (<kbd>Ctrl+Shift+Delete</kbd>)** — 一键清除当前所有标注（支持撤销）。
 

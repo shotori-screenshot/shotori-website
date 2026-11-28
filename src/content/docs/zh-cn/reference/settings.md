@@ -1,13 +1,14 @@
 ---
 title: 配置项与直接保存
-description: shotori settings 图形界面与 ~/.config/shotori/settings.toml 完整手册：免弹窗直接保存、文件名模板、工具栏拖拽定制与通知策略。
+description: 设置保存目录和文件名规则，调整工具栏布局与桌面通知。
+screenshot:
+  name: capture
+  alt: 截图与工具栏设置
 section: reference
 order: 3
 ---
 
-Shotori 的所有功能偏好保存在 `~/.config/shotori/settings.toml`。你既可以通过 **`shotori settings [PAGE]`**（或托盘菜单）图形化修改，也可以直接手改 TOML 文件（未知字段会被安全保留）。
-
-![Shotori 设置中心 — 截图与工具栏](/media/settings/capture.webp)
+运行 `shotori settings` 打开设置，也可以直接编辑 `~/.config/shotori/settings.toml`。
 
 ## 免弹窗直接保存 (`[export]`)
 
@@ -126,6 +127,11 @@ zoom_step = 12         # 5..=50
 show_border = true
 shadow = true
 snap_to_edge = false
+snap_to_pins = true
+opacity_modifier = "ctrl"
+opacity = 100
+double_click = "none"
+max_history = 50          # 0 到 200，设为 0 关闭贴图历史持久化
 
 [scroll]
 default_axis = "vertical" # "vertical" | "horizontal"
