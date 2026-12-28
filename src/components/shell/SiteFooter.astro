@@ -1,6 +1,5 @@
 ---
 import { docHref, homeHref, type Locale } from '../../lib/docs-nav';
-import { repository } from '../../lib/site';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -12,7 +11,7 @@ const zh = locale === 'zh-cn';
   <a href={docHref(locale, 'reference/shortcuts')}>{zh ? '快捷键' : 'Shortcuts'}</a>
   <a href={docHref(locale, 'reference/themes')}>{zh ? '主题' : 'Themes'}</a>
   <a href={docHref(locale, 'reference/cli')}>CLI</a>
-  <a href={repository + '/releases'}>{zh ? '版本记录' : 'Releases'}</a>
+  <a href={docHref(locale, 'releases/0-23-0')}>{zh ? '版本记录' : 'Releases'}</a>
 </footer>
 <style>
   footer {

@@ -1,0 +1,39 @@
+---
+import NativeShot from '../NativeShot.astro';
+import type { Locale } from '../../lib/docs-nav';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh-cn';
+---
+<fieldset>
+  <legend class="sr-only">{zh ? '试试拼图排列方式' : 'Try a collage layout'}</legend>
+  <div class="canvas">
+    <div class="sheet">
+      <div class="lake"><NativeShot name="ocr" {locale} alt={zh ? '湖心的松树' : 'Pine island in the lake'} /></div>
+      <div class="bridge"><NativeShot name="scroll" {locale} alt={zh ? '瀑布下的红桥' : 'Red bridge below a waterfall'} /></div>
+    </div>
+  </div>
+  <div class="controls">
+    <label><input type="radio" name="layout" value="row" checked />{zh ? '横向拼接' : 'Side by side'}</label>
+    <label><input type="radio" name="layout" value="column" />{zh ? '纵向拼接' : 'Stacked'}</label>
+    <label><input type="checkbox" />{zh ? '交换顺序' : 'Swap order'}</label>
+  </div>
+</fieldset>
+<style>
+  fieldset { min-width: 0; position: relative; }
+  .canvas { background: var(--tint); aspect-ratio: 8/5; display: grid; place-items: center; border-radius: 8px; padding-bottom: clamp(48px, 5vw, 70px); }
+  .sheet { width: 88%; display: flex; gap: 4px; background: white; box-shadow: 0 6px 20px #122f3720; }
+  .sheet div { position: relative; overflow: hidden; flex: 1 0 auto; aspect-ratio: 1.42; }
+  .sheet :global(picture) { position: absolute; }
+  .lake :global(picture) { width: 166%; bottom: 0; left: -33%; }
+  .bridge :global(picture) { width: 150%; bottom: -11%; left: -1%; }
+  fieldset:has([value=column]:checked) .sheet { flex-direction: column; width: 29%; }
+  fieldset:has([type=checkbox]:checked) .lake { order: 1; }
+  .controls { display: flex; position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); border-radius: 6px; padding: 3px; background: var(--raised); white-space: nowrap; font-size: clamp(12px, 1vw, 15px); }
+  label { position: relative; cursor: pointer; padding: 6px clamp(6px, .85vw, 16px); border-radius: 4px; }
+  label:last-child { margin-left: 4px; }
+  label:has(:checked) { background: var(--pine); color: var(--paper); }
+  label:has(:focus-visible) { outline: 2px solid var(--pine); outline-offset: 2px; }
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+</style>

@@ -34,6 +34,8 @@ With no annotation selected, use the arrow keys to move the crop. Hold <kbd>Ctrl
 | Float as Pin | <kbd>Ctrl+P</kbd> | `pin` |
 | On-Device OCR | <kbd>Ctrl+O</kbd> | `ocr` |
 | Scan QR Code | <kbd>Ctrl+Q</kbd> | `qr` |
+| Add to collage (Wayland) | <kbd>Ctrl+J</kbd> | `collage` |
+| Record selection | <kbd>Ctrl+R</kbd> | `record` |
 | Long Screenshot | <kbd>Ctrl+L</kbd> | `scroll` |
 | Select Focused Screen | <kbd>Ctrl+A</kbd> | `select_screen` |
 | Open Settings | <kbd>Ctrl+,</kbd> | `settings` |

@@ -27,11 +27,15 @@ export const DOCS_NAV: DocNavGroup[] = [
     items: [
       {
         slug: 'getting-started/installation',
-        label: { en: 'Installation', 'zh-cn': '安装与合成器配置' },
+        label: { en: 'Installation', 'zh-cn': '安装与下载' },
       },
       {
         slug: 'getting-started/quick-start',
         label: { en: 'Quick Start', 'zh-cn': '五分钟上手' },
+      },
+      {
+        slug: 'releases/0-23-0',
+        label: { en: 'Release notes · 0.23.0', 'zh-cn': '更新日志 · 0.23.0' },
       },
     ],
   },

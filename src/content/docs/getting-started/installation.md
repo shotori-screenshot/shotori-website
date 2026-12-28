@@ -1,13 +1,27 @@
 ---
-title: Installation & Compositors
-description: Install Shotori on Linux, take your first screenshot and bind a shortcut in niri, Hyprland or sway.
+title: Installation and downloads
+description: Download Shotori 0.23.0 for Windows, macOS or Linux.
 section: getting-started
 order: 1
 ---
 
-## Choose an installation method
+## Windows x64
+
+Run the [MSI installer](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/Shotori-0.23.0-windows-x64.msi) for your Windows account. Open Shotori from the Start menu to take a screenshot. Tray and settings have separate shortcuts.
+
+Prefer to skip installation? Extract the entire [ZIP archive](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/Shotori-0.23.0-windows-x64.zip) and open `ShotoriLauncher.exe`. Keep the DLLs in the same folder.
+
+Both packages are unsigned. Windows may display a warning. Compare the result of PowerShell’s `Get-FileHash` with the matching `.sha256` file on the [release page](https://github.com/shotori-screenshot/shotori/releases/tag/v0.23.0).
+
+## macOS 14 or later
+
+On Apple Silicon, download the [DMG](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/Shotori-0.23.0-arm64-release.dmg) and drag Shotori into Applications. Grant Screen Recording permission when prompted. The app is ad-hoc signed and not notarized. See the [installation guide](https://github.com/shotori-screenshot/shotori/blob/v0.23.0/docs/macos-build.md).
+
+## Linux (Wayland)
 
 Shotori needs a Wayland compositor with **wlr-screencopy** and **layer-shell** support. Check your desktop before installing. X11 and GNOME Mutter are unsupported.
+
+[Debian amd64](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori_0.23.0_amd64.deb) · [Debian arm64](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori_0.23.0_arm64.deb) · [x86_64 tar.gz](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori-v0.23.0-x86_64.tar.gz) · [aarch64 tar.gz](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori-v0.23.0-aarch64.tar.gz)
 
 ### Arch Linux
 

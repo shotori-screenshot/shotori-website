@@ -34,6 +34,8 @@ order: 2
 | 钉为桌面贴图 | <kbd>Ctrl+P</kbd> | `pin` |
 | 本地离线 OCR | <kbd>Ctrl+O</kbd> | `ocr` |
 | 扫描二维码 | <kbd>Ctrl+Q</kbd> | `qr` |
+| 加入拼图（Wayland） | <kbd>Ctrl+J</kbd> | `collage` |
+| 录制选区 | <kbd>Ctrl+R</kbd> | `record` |
 | 开始滚动长截图 | <kbd>Ctrl+L</kbd> | `scroll` |
 | 全选当前焦点屏幕 | <kbd>Ctrl+A</kbd> | `select_screen` |
 | 打开图形化设置 | <kbd>Ctrl+,</kbd> | `settings` |

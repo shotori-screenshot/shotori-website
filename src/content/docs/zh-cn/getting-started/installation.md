@@ -1,13 +1,27 @@
 ---
-title: 安装与合成器配置
-description: 在 Linux 上安装 Shotori，试着截一张图，再为 niri、Hyprland 或 sway 绑定快捷键。
+title: 安装与下载
+description: 下载 Shotori 0.23.0，选择适合 Windows、macOS 或 Linux 的安装包。
 section: getting-started
 order: 1
 ---
 
-## 选择安装方式
+## Windows x64
+
+下载 [MSI 安装包](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/Shotori-0.23.0-windows-x64.msi)，双击安装到当前用户账户。在开始菜单打开 Shotori 即可截图，也可以单独启动托盘或设置。
+
+如果不想安装，下载 [ZIP 压缩包](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/Shotori-0.23.0-windows-x64.zip)，完整解压后运行 `ShotoriLauncher.exe`。请将同目录的 DLL 保留在原处。
+
+这两个包尚未签名，Windows 可能显示安全提示。可在[发布页](https://github.com/shotori-screenshot/shotori/releases/tag/v0.23.0)下载对应的 `.sha256` 文件，用 PowerShell 的 `Get-FileHash` 核对下载文件。
+
+## macOS 14 及以上版本
+
+在 Apple 芯片的 Mac 上下载 [DMG 磁盘映像](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/Shotori-0.23.0-arm64-release.dmg)，将 Shotori 拖到“应用程序”。首次启动时按提示授予屏幕录制权限。应用使用临时签名，未经 Apple 公证，详见[安装指南](https://github.com/shotori-screenshot/shotori/blob/v0.23.0/docs/macos-build.md)。
+
+## Linux（Wayland）
 
 请先确认你的 Wayland 合成器支持 **wlr-screencopy** 和 **layer-shell** 协议。Shotori 暂不支持 X11 和 GNOME Mutter。
+
+[Debian amd64](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori_0.23.0_amd64.deb) · [Debian arm64](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori_0.23.0_arm64.deb) · [x86_64 tar.gz](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori-v0.23.0-x86_64.tar.gz) · [aarch64 tar.gz](https://github.com/shotori-screenshot/shotori/releases/download/v0.23.0/shotori-v0.23.0-aarch64.tar.gz)
 
 ### Arch Linux
 

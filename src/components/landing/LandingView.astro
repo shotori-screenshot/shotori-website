@@ -1,7 +1,8 @@
 ---
+import CollageDemo from './CollageDemo.astro';
 import NativeShot from '../NativeShot.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { docHref, type Locale } from '../../lib/docs-nav';
+import { docHref, withBase, type Locale } from '../../lib/docs-nav';
 import { docsVersion, repository } from '../../lib/site';
 
 interface Props { locale: Locale }
@@ -11,6 +12,8 @@ const guide = (path: string) => docHref(locale, path);
 const install = guide('getting-started/installation');
 const chapters = [
   ['capture', '选区与标注', 'Capture & annotate'],
+  ['collage', '拼图', 'Collage'],
+  ['record', '录屏', 'Recording'],
   ['scroll', '长截图', 'Scrolling capture'],
   ['pin', '置顶贴图', 'Pins'],
   ['recognition', '文字与二维码', 'OCR & QR'],
@@ -44,9 +47,10 @@ const recognition = [
     <div class="spread">
       <section class="intro">
         <div>
+          <a class="release" href={guide('releases/0-23-0')}>v{docsVersion} · {zh ? '更新日志' : 'Release notes'} →</a>
           <h1>{zh ? '留住一隅风景' : 'A frame of your own.'}</h1>
-          <p>{zh ? 'Shotori 是一款原生 Wayland 截图工具。框选后就能标注、贴图或提取文字。' :
-            'A native screenshot tool for Wayland. Mark up a capture, pin a detail or copy text straight from your screen.'}</p>
+          <p>{zh ? '在 Linux、Windows 和 macOS 上截图、标注、录屏，或从画面中提取文字。' :
+            'Capture, annotate and record on Linux, Windows and macOS. Pin a detail or copy text straight from your screen.'}</p>
         </div>
         <div class="actions">
           <a class="install" href={install}>{zh ? '安装 Shotori' : 'Install Shotori'}</a>
@@ -73,6 +77,23 @@ const recognition = [
       </div>
       <NativeShot name="numbered" {locale} alt={zh ? '用 Shotori 的序号和引线标出相机的三个部件' : 'Three camera controls marked with numbered callouts in Shotori'} />
     </section>
+
+    <div class="spread examples showcase">
+      <section id="collage">
+        <CollageDemo {locale} />
+        <h2>{zh ? '跨应用拼图' : 'Combine captures.'} <kbd>Ctrl+J</kbd></h2>
+        <p>{zh ? '在 Wayland 上，框选图表并按 Ctrl+J，切到另一个窗口再截一段说明。按 Enter 一起复制。试试上面的按钮，换个方向或顺序。' :
+          'On Wayland, select a chart and press Ctrl+J. Capture a caption from another window, then press Enter to copy both. Try changing the layout and order above.'}</p>
+      </section>
+      <section id="record">
+        <video controls muted playsinline preload="metadata" width="800" height="500"
+          poster={withBase('media/laser-trail.webp')} src={withBase('media/laser-trail.mp4')}
+          aria-label={zh ? '激光笔实录，红色轨迹随着指针移动逐渐淡出' : 'Recorded laser pointer leaving a fading red trail'}></video>
+        <h2>{zh ? '录下操作过程' : 'Record a walkthrough.'} <kbd>Ctrl+R</kbd></h2>
+        <p>{zh ? '框选要演示的区域，按 Ctrl+R 录屏。用 Wayland 录屏的激光笔带着观众看重点。保存为 MP4，或安装 FFmpeg 后导出 GIF。' :
+          'Select an area and press Ctrl+R to record. On Wayland, use the laser pointer to guide the viewer. Save an MP4 or export a GIF with FFmpeg.'}</p>
+      </section>
+    </div>
 
     <div class="spread pair">
       <section id="scroll">
@@ -185,7 +206,12 @@ const recognition = [
   .actions { margin-bottom: 4px; white-space: nowrap; }
   .install { background: var(--ink); color: var(--paper); padding: 14px 25px; border-radius: 5px; font-weight: 500; }
   .install:hover { background: var(--pine); }
-  .contents { padding-block: 20px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .release { display: inline-block; margin-bottom: 15px; color: var(--pine); font-size: 14px; font-weight: 550; }
+  .release:hover { text-decoration: underline; }
+  .showcase section { min-width: 0; }
+  .showcase h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; font-size: clamp(26px, 2.6vw, 42px); }
+  video { width: 100%; border-radius: 8px; background: #14213a; }
+  .contents { flex-wrap: wrap; padding-block: 20px; border-bottom: 1px solid var(--line); color: var(--muted); }
   .contents a { padding-block: 5px; }
   .contents a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
 

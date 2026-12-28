@@ -3,8 +3,8 @@ import type { Locale } from './docs-nav';
 export const UI_STRINGS = {
   en: {
     meta: {
-      siteTitle: 'Shotori — Screenshots for Wayland',
-      siteDescription: 'Capture a region, annotate it, pin a reference or extract text offline on Wayland.',
+      siteTitle: 'Shotori — Screenshots for Linux, Windows and macOS',
+      siteDescription: 'Capture a region, annotate it, pin a reference or extract text offline on Linux, Windows and macOS.',
     },
     nav: { docs: 'Docs', langSwitch: '简体中文' },
     docs: {
@@ -24,8 +24,8 @@ export const UI_STRINGS = {
   },
   'zh-cn': {
     meta: {
-      siteTitle: 'Shotori — Wayland 原生截图工具',
-      siteDescription: '在 Wayland 桌面上截图、标注、置顶贴图和离线识别文字。',
+      siteTitle: 'Shotori — 跨平台截图与录屏工具',
+      siteDescription: '在 Linux、Windows 和 macOS 上截图、标注、置顶贴图和离线识别文字。',
     },
     nav: { docs: '文档', langSwitch: 'English' },
     docs: {
